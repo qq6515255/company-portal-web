@@ -1,14 +1,13 @@
 <template>
-  <div class="flex flex-col min-h-screen">
+  <div class="min-h-screen flex flex-col bg-canvas text-ink-primary has-mobile-bar">
     <AppHeader />
     <main class="flex-1">
       <slot />
     </main>
     <AppFooter />
     <FloatingConsult />
+    <MobileBottomBar />
+    <WeComModal />
+    <ToastNotice />
   </div>
 </template>
-
-<script setup lang="ts">
-// Default Layout wrapper with AppHeader and AppFooter
-</script>

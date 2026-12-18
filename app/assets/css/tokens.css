@@ -1,0 +1,326 @@
+/* 顺泰包装 SHUNTAI PACKAGING — Precision Industrial Design Tokens v1.1
+ * 100% Local System Font Stack & Pure CSS Grids (Zero External Dependencies)
+ */
+
+:root {
+  /* Color Surfaces */
+  --bg-canvas: #F6F7F8;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #ECEFF2;
+  --bg-steel-mist: #E4EAEE;
+  --bg-matrix: #EDF1F4;
+  --bg-factory: #E8EEF1;
+  --bg-guides: #F4F6F8;
+  --bg-dark-anchor: #11181C;
+  --bg-dark-elevated: #1B262C;
+
+  /* Brand & Accents */
+  --brand-primary: #0F3D3E;
+  --brand-primary-hover: #0A2C2D;
+  --brand-tint: #E6F0F0;
+  --accent-signal: #D9531E;
+  --accent-signal-hover: #B84214;
+  --accent-tint: #FDF1EC;
+  --accent-wecom: #07C160;
+  --wecom-tint: #EBF9F1;
+
+  /* Ink & Typography */
+  --ink-primary: #11181C;
+  --ink-secondary: #475467;
+  --ink-muted: #667085;
+
+  /* Hairlines & Borders */
+  --border-hairline: #DDE2E7;
+  --border-strong: #B8C2CC;
+
+  /* Semantic Status */
+  --status-success: #157F4B;
+  --status-success-bg: #ECFDF3;
+  --status-success-border: #ABEFC6;
+  --status-error: #C42B1C;
+  --status-error-bg: #FEF3F2;
+  --status-error-border: #FECDCA;
+  --status-warning: #B54708;
+  --status-warning-bg: #FFFAEB;
+  --status-warning-border: #FEDF89;
+
+  /* Typography Stacks (100% Zero Overseas Fonts) */
+  --font-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei',
+    -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
+
+  /* Type Scale */
+  --text-display: 44px;
+  --text-h1: 34px;
+  --text-h2: 24px;
+  --text-h3: 18px;
+  --text-body: 15px;
+  --text-sm: 13px;
+
+  /* Precision Chamfer Radius Lock */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* Motion & Elevation */
+  --ease-industrial: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 10px 28px -12px rgba(17, 24, 28, 0.12);
+  --shadow-float: 0 16px 40px -12px rgba(17, 24, 28, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-size: var(--text-body);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+.mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Container & Layout */
+.shuntai-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+@media (max-width: 1023px) {
+  .shuntai-container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .shuntai-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+.shuntai-section {
+  padding-top: 88px;
+  padding-bottom: 88px;
+}
+
+.shuntai-section-tight {
+  padding-top: 52px;
+  padding-bottom: 52px;
+}
+
+@media (max-width: 767px) {
+  .shuntai-section {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  .shuntai-section-tight {
+    padding-top: 36px;
+    padding-bottom: 36px;
+  }
+}
+
+/* Pure CSS Precision Coordinate Grids (Zero TransparentTextures) */
+.industrial-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(17, 24, 28, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 28, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.industrial-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.industrial-hero-bg {
+  background-color: #0B191C;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(circle at 78% 28%, rgba(25, 92, 95, 0.44) 0%, rgba(13, 34, 37, 0) 58%),
+    linear-gradient(118deg, #0B191C 0%, #0F2B2E 54%, #122126 100%);
+  background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+}
+
+.industrial-conversion-bg {
+  background-color: #0D2629;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(135deg, #0D2629 0%, #103336 52%, #111D22 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+}
+
+.industrial-dark-card-bg {
+  background-color: #0F3D3E;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(145deg, #0F3D3E 0%, #0A292B 100%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+}
+
+/* Buttons */
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  transition:
+    background-color 180ms var(--ease-industrial),
+    border-color 180ms var(--ease-industrial),
+    color 180ms var(--ease-industrial),
+    transform 120ms var(--ease-industrial);
+}
+
+.st-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.st-btn:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.st-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.st-btn-signal {
+  background-color: var(--accent-signal);
+  color: #FFFFFF;
+}
+
+.st-btn-signal:hover:not(:disabled) {
+  background-color: var(--accent-signal-hover);
+}
+
+.st-btn-brand {
+  background-color: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+.st-btn-brand:hover:not(:disabled) {
+  background-color: var(--brand-primary-hover);
+}
+
+.st-btn-outline {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.st-btn-outline:hover:not(:disabled) {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+  background-color: var(--brand-tint);
+}
+
+.st-btn-ghost-dark {
+  background-color: transparent;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.st-btn-ghost-dark:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: #FFFFFF;
+}
+
+.st-btn-sm {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.st-btn-lg {
+  padding: 13px 24px;
+  font-size: 15px;
+}
+
+/* Card hover discipline */
+.st-card-hover {
+  transition:
+    border-color 180ms var(--ease-industrial),
+    box-shadow 200ms var(--ease-industrial),
+    transform 200ms var(--ease-industrial);
+}
+
+.st-card-hover:hover {
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+/* Image Skeleton Fallback */
+.st-img-frame {
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+/* Mobile bottom bar safe spacing */
+@media (max-width: 767px) {
+  .has-mobile-bar {
+    padding-bottom: 72px;
+  }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .st-card-hover:hover,
+  .st-btn:active {
+    transform: none !important;
+  }
+}

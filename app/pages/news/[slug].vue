@@ -1,229 +1,495 @@
 <template>
-  <div v-if="newsItem" class="min-h-screen bg-[#FAFAFA] font-sans text-[#064E3B]">
-    <!-- Breadcrumb -->
-    <div class="bg-white border-b border-gray-100">
-      <div class="container-base py-4">
-        <nav class="flex items-center gap-2 text-sm text-[#064E3B]/60">
-          <NuxtLink to="/" class="hover:text-[#10B981] transition-colors">首页</NuxtLink>
-          <span class="i-carbon-chevron-right text-xs"></span>
-          <NuxtLink to="/news" class="hover:text-[#10B981] transition-colors">新闻资讯</NuxtLink>
-          <span class="i-carbon-chevron-right text-xs"></span>
-          <span class="text-[#064E3B] font-medium truncate max-w-[200px] md:max-w-[400px]">{{ newsItem.title }}</span>
+  <div v-if="article">
+    <section class="shuntai-section-tight">
+      <div class="shuntai-container">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <NuxtLink to="/">首页</NuxtLink>
+          <span>/</span>
+          <NuxtLink to="/news">选型指南</NuxtLink>
+          <span>/</span>
+          <span class="text-ink-primary font-600">{{ article.category }}</span>
         </nav>
-      </div>
-    </div>
 
-    <!-- Article Header -->
-    <section class="bg-white py-16 md:py-24">
-      <div class="container-base max-w-4xl">
-        <div class="flex items-center gap-3 mb-6">
-          <span class="px-3 py-1 bg-[#F97316]/10 text-[#F97316] text-sm font-medium rounded-sm">{{ newsItem.category }}</span>
-          <span class="text-[#064E3B]/50 text-sm flex items-center gap-1">
-            <span class="i-carbon-calendar"></span>
-            {{ newsItem.date }}
-          </span>
-        </div>
+        <div class="article-layout">
+          <!-- Main 740px Single-Column Prose -->
+          <article class="article-prose">
+            <div class="article-meta-row">
+              <span class="article-cat-pill">{{ article.category }}</span>
+              <span class="mono-num text-12px text-ink-muted">
+                {{ article.date }} · {{ article.readTime }}
+              </span>
+            </div>
 
-        <h1 class="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-[#064E3B] mb-8 leading-tight">
-          {{ newsItem.title }}
-        </h1>
+            <h1 class="article-title">{{ article.title }}</h1>
 
-        <p class="text-xl text-[#064E3B]/70 leading-relaxed mb-8">
-          {{ newsItem.summary }}
-        </p>
+            <div class="article-cover st-img-frame">
+              <img
+                :src="article.cover"
+                :alt="article.title"
+                :width="article.width"
+                :height="article.height"
+                loading="eager"
+                class="article-cover-img"
+              >
+              <span class="article-cover-tag">顺泰包装工程选型参考</span>
+              <span class="article-cover-code mono-num">{{ article.code }}</span>
+            </div>
 
-        <div class="flex flex-wrap gap-2">
-          <span
-            v-for="tag in newsItem.tags"
-            :key="tag"
-            class="text-sm bg-[#ECFDF5] text-[#059669] px-3 py-1 rounded-sm"
-          >
-            {{ tag }}
-          </span>
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <div class="prose-body" v-html="renderedHtml" />
+
+            <!-- Article Tags -->
+            <div class="article-tags">
+              <span v-for="tag in article.tags" :key="tag" class="article-tag">
+                # {{ tag }}
+              </span>
+            </div>
+
+            <!-- End-of-Article Related Real Products -->
+            <div v-if="relatedProducts.length > 0" class="article-related-box">
+              <div class="article-related-head">
+                <h2>本文关联顺泰核心产品</h2>
+                <NuxtLink to="/products" class="text-13px font-600 text-brand no-underline">
+                  查看全部 15 款 →
+                </NuxtLink>
+              </div>
+              <div class="article-related-grid">
+                <ProductCard
+                  v-for="prod in relatedProducts"
+                  :key="prod.id"
+                  :product="prod"
+                />
+              </div>
+            </div>
+          </article>
+
+          <!-- Sticky Advisor Sidebar -->
+          <aside class="article-sidebar">
+            <div class="advisor-card">
+              <h2 class="advisor-title">拿不准材质厚度或粘性？</h2>
+              <p class="advisor-desc">
+                把被包装产品尺寸和工况发给顺泰包装业务，{{ RESPONSE_PROMISE }}，免费推荐高性价比方案并安排寄样实测。
+              </p>
+              <div class="advisor-actions">
+                <NuxtLink to="/contact#inquiry" class="st-btn st-btn-signal st-btn-sm w-full">
+                  在线预约工程师选型
+                </NuxtLink>
+                <button
+                  type="button"
+                  class="st-btn st-btn-ghost-dark st-btn-sm w-full"
+                  @click="openWecomModal"
+                >
+                  企微直聊发送尺寸
+                </button>
+              </div>
+            </div>
+
+            <div class="sidebar-products">
+              <h3 class="sidebar-heading">快速查看关联产品</h3>
+              <div class="sidebar-prod-list">
+                <NuxtLink
+                  v-for="prod in relatedProducts"
+                  :key="prod.id"
+                  :to="`/products/${prod.id}`"
+                  class="sidebar-prod-item"
+                >
+                  <div class="sidebar-prod-top">
+                    <strong>{{ prod.name }}</strong>
+                    <span class="sidebar-prod-mat mono-num">{{ prod.material }}</span>
+                  </div>
+                  <div class="sidebar-prod-spec mono-num">{{ prod.spec }}</div>
+                  <div class="sidebar-prod-cta">查看规格与预约打样 →</div>
+                </NuxtLink>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
-
-    <!-- Article Content -->
-    <section class="py-16 md:py-24 bg-[#FAFAFA]">
-      <div class="container-base max-w-4xl">
-        <article class="bg-white rounded-lg p-8 md:p-12 shadow-sm border border-gray-100 prose prose-lg max-w-none">
-          <div class="article-content text-[#064E3B]/80 leading-relaxed space-y-6">
-            <div v-html="renderedContent"></div>
-          </div>
-        </article>
-
-        <!-- Share & Navigation -->
-        <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <NuxtLink
-            to="/news"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#064E3B] font-heading font-semibold rounded-sm border border-gray-200 hover:bg-[#064E3B] hover:text-white hover:border-[#064E3B] transition-all duration-300"
-          >
-            <span class="i-carbon-arrow-left"></span>
-            返回新闻列表
-          </NuxtLink>
-
-          <NuxtLink
-            to="/contact"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-[#F97316] text-white font-heading font-semibold rounded-sm hover:bg-[#ea580c] transition-all duration-300 shadow-md"
-          >
-            <span class="i-carbon-phone"></span>
-            咨询相关产品
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
-
-    <!-- Related Articles -->
-    <section v-if="relatedNews.length" class="py-16 md:py-24 bg-white">
-      <div class="container-base">
-        <h2 class="text-3xl font-heading font-bold text-[#064E3B] mb-12 text-center">相关文章</h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <NuxtLink
-            v-for="item in relatedNews"
-            :key="item.slug"
-            :to="`/news/${item.slug}`"
-            class="group bg-[#FAFAFA] rounded-lg p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border border-gray-100"
-          >
-            <span class="text-xs text-[#F97316] font-medium uppercase tracking-wider">{{ item.category }}</span>
-            <h3 class="text-lg font-heading font-bold text-[#064E3B] mt-2 mb-3 group-hover:text-[#10B981] transition-colors line-clamp-2">
-              {{ item.title }}
-            </h3>
-            <p class="text-[#064E3B]/60 text-sm line-clamp-2">{{ item.summary }}</p>
-            <div class="mt-4 text-sm text-[#064E3B]/40">{{ item.date }}</div>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- 404 -->
-  <div v-else class="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
-    <div class="text-center">
-      <span class="i-carbon-warning-alt text-6xl text-[#064E3B]/20 mb-6 block"></span>
-      <h1 class="text-4xl font-heading font-bold text-[#064E3B] mb-4">文章未找到</h1>
-      <p class="text-[#064E3B]/60 mb-8">该文章不存在或已被删除</p>
-      <NuxtLink
-        to="/news"
-        class="inline-flex items-center gap-2 px-8 py-3 bg-[#064E3B] text-white font-heading font-semibold rounded-sm hover:bg-[#059669] transition-colors"
-      >
-        <span class="i-carbon-arrow-left"></span>
-        返回新闻列表
-      </NuxtLink>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { createError, useRoute, useRuntimeConfig } from '#imports'
+import { getNewsBySlug } from '~/composables/useNews'
+import { getProductById, type Product } from '~/composables/useProducts'
+import { useSeoPage } from '~/composables/useSeoPage'
+import { useWecomModal } from '~/composables/useWecomModal'
+import { renderGuideMarkdown } from '~/utils/markdown'
+import { RESPONSE_PROMISE } from '~/utils/contactInfo'
+
 const route = useRoute()
-const slug = route.params.slug as string
+const config = useRuntimeConfig()
+const { openWecomModal } = useWecomModal()
 
-const newsItem = computed(() => getNewsBySlug(slug))
+const slug = computed(() => String(route.params.slug || ''))
+const article = getNewsBySlug(slug.value, config.app.cdnURL)
 
-const renderedContent = computed(() => {
-  if (!newsItem.value) return ''
-  // Simple markdown-like rendering: convert ## headers and | tables
-  let content = newsItem.value.content
-
-  // Convert headers
-  content = content.replace(/^### (.+)$/gm, '<h3 class="text-2xl font-heading font-bold text-[#064E3B] mt-10 mb-4">$1</h3>')
-  content = content.replace(/^## (.+)$/gm, '<h2 class="text-3xl font-heading font-bold text-[#064E3B] mt-12 mb-6">$1</h2>')
-
-  // Convert bold
-  content = content.replace(/\*\*(.+?)\*\*/g, '<strong class="text-[#064E3B]">$1</strong>')
-
-  // Convert paragraphs (simple split by double newline)
-  const paragraphs = content.split('\n\n').filter(p => p.trim())
-  content = paragraphs.map(p => {
-    if (p.startsWith('<h')) return p
-    if (p.startsWith('|')) return renderTable(p)
-    if (p.startsWith('- ')) return renderList(p)
-    if (p.startsWith('1. ')) return renderOrderedList(p)
-    return `<p class="text-[#064E3B]/80 leading-relaxed">${p}</p>`
-  }).join('\n')
-
-  return content
-})
-
-function renderTable(tableText: string): string {
-  const lines = tableText.split('\n').filter(l => l.trim())
-  if (lines.length < 3) return `<p>${tableText}</p>`
-
-  const headers = lines[0].split('|').map(h => h.trim()).filter(Boolean)
-  const rows = lines.slice(2).map(line =>
-    line.split('|').map(c => c.trim()).filter(Boolean)
-  )
-
-  let html = '<div class="overflow-x-auto my-8"><table class="w-full border-collapse"><thead><tr class="bg-[#064E3B] text-white">'
-  headers.forEach(h => {
-    html += `<th class="px-4 py-3 text-left font-heading font-semibold text-sm">${h}</th>`
+if (!article) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: '未找到对应的选型指南'
   })
-  html += '</tr></thead><tbody>'
-
-  rows.forEach((row, i) => {
-    const bgClass = i % 2 === 0 ? 'bg-white' : 'bg-[#FAFAFA]'
-    html += `<tr class="${bgClass} border-b border-gray-100">`
-    row.forEach(cell => {
-      html += `<td class="px-4 py-3 text-sm text-[#064E3B]/80">${cell}</td>`
-    })
-    html += '</tr>'
-  })
-
-  html += '</tbody></table></div>'
-  return html
 }
 
-function renderList(listText: string): string {
-  const items = listText.split('\n').filter(l => l.trim().startsWith('- ')).map(l => l.replace('- ', '').trim())
-  let html = '<ul class="space-y-2 my-6 ml-4">'
-  items.forEach(item => {
-    html += `<li class="flex items-start gap-2"><span class="i-carbon-checkmark text-[#10B981] mt-1 shrink-0"></span><span>${item}</span></li>`
-  })
-  html += '</ul>'
-  return html
-}
-
-function renderOrderedList(listText: string): string {
-  const items = listText.split('\n').filter(l => /^\d+\.\s/.test(l.trim()))
-  let html = '<ol class="space-y-2 my-6 ml-4 list-decimal">'
-  items.forEach(item => {
-    const text = item.replace(/^\d+\.\s/, '').trim()
-    html += `<li class="text-[#064E3B]/80 pl-2">${text}</li>`
-  })
-  html += '</ol>'
-  return html
-}
-
-const relatedNews = computed(() => {
-  if (!newsItem.value) return []
-  return newsItems
-    .filter(n => n.slug !== newsItem.value!.slug && (n.category === newsItem.value!.category || n.tags.some(t => newsItem.value!.tags.includes(t))))
-    .slice(0, 3)
+useSeoPage({
+  title: `${article.title} | 顺泰包装选型指南`,
+  description: article.summary,
+  path: `/news/${article.slug}`,
+  ogType: 'article',
+  ogImage: article.cover
 })
 
-useHead(() => {
-  if (!newsItem.value) return {}
-  return {
-    title: `${newsItem.value.title} - 珠海市顺泰包装材料有限公司`,
-    meta: [
-      { name: 'description', content: newsItem.value.summary },
-      { property: 'og:title', content: newsItem.value.title },
-      { property: 'og:description', content: newsItem.value.summary },
-      { property: 'og:type', content: 'article' },
-      { property: 'article:published_time', content: newsItem.value.date }
-    ]
-  }
-})
+const renderedHtml = computed(() => renderGuideMarkdown(article.content))
+
+const relatedProducts = computed<Product[]>(() =>
+  article.relatedSlugs
+    .map(prodSlug => getProductById(prodSlug, config.app.cdnURL))
+    .filter((item): item is Product => Boolean(item))
+)
 </script>
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
-
-.font-heading {
-  font-family: 'Lexend', sans-serif;
+<style scoped>
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 22px;
 }
-.font-sans {
-  font-family: 'Source Sans 3', sans-serif;
+
+.breadcrumb a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .article-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+.article-prose {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 32px;
+}
+
+@media (max-width: 767px) {
+  .article-prose {
+    padding: 20px;
+  }
+}
+
+.article-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.article-cat-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-primary);
+  background-color: var(--brand-tint);
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+}
+
+.article-title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-primary);
+  margin: 0 0 20px;
+  max-width: 740px;
+}
+
+@media (max-width: 767px) {
+  .article-title {
+    font-size: 22px;
+  }
+}
+
+.article-cover {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  border-radius: var(--radius-sm);
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #FFFFFF;
+}
+
+.article-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.article-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 25, 28, 0.25) 0%, rgba(11, 25, 28, 0.14) 50%, rgba(11, 25, 28, 0.72) 100%);
+  pointer-events: none;
+}
+
+.article-cover-tag,
+.article-cover-code {
+  position: relative;
+  z-index: 2;
+}
+
+.article-cover-tag {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background-color: rgba(15, 43, 46, 0.86);
+}
+
+.article-cover-code {
+  font-size: 11.5px;
+  color: #E2F1F1;
+}
+
+.prose-body {
+  max-width: 740px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-secondary);
+}
+
+.prose-body :deep(h2) {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 26px 0 12px;
+}
+
+.prose-body :deep(h3) {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 18px 0 8px;
+}
+
+.prose-body :deep(p) {
+  margin: 0 0 14px;
+}
+
+.prose-body :deep(ul),
+.prose-body :deep(ol) {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+.prose-body :deep(li) {
+  margin-bottom: 6px;
+}
+
+.prose-body :deep(strong) {
+  color: var(--ink-primary);
+}
+
+.prose-body :deep(.spec-table-wrap) {
+  overflow-x: auto;
+  margin: 18px 0 22px;
+}
+
+.prose-body :deep(.spec-table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  min-width: 480px;
+}
+
+.prose-body :deep(.spec-table th),
+.prose-body :deep(.spec-table td) {
+  padding: 10px 12px;
+  border: 1px solid var(--border-hairline);
+  text-align: left;
+}
+
+.prose-body :deep(.spec-table th) {
+  background-color: var(--bg-subtle);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.prose-body :deep(.spec-table tr:nth-child(even) td) {
+  background-color: #FAFBFC;
+}
+
+.article-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.article-tag {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+}
+
+.article-related-box {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.article-related-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.article-related-head h2 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.article-related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 767px) {
+  .article-related-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.article-sidebar {
+  display: grid;
+  gap: 18px;
+  position: sticky;
+  top: 90px;
+}
+
+.advisor-card {
+  background-color: var(--brand-primary);
+  color: #FFFFFF;
+  border-radius: var(--radius-md);
+  padding: 22px;
+}
+
+.advisor-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.advisor-desc {
+  font-size: 13px;
+  color: #CBE0E0;
+  line-height: 1.65;
+  margin: 0 0 16px;
+}
+
+.advisor-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.sidebar-products {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.sidebar-heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 12px;
+}
+
+.sidebar-prod-list {
+  display: grid;
+  gap: 10px;
+}
+
+.sidebar-prod-item {
+  display: block;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 150ms var(--ease-industrial);
+}
+
+.sidebar-prod-item:hover {
+  border-color: var(--brand-primary);
+}
+
+.sidebar-prod-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--ink-primary);
+}
+
+.sidebar-prod-mat {
+  font-size: 11px;
+  color: var(--brand-primary);
+  background-color: var(--brand-tint);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.sidebar-prod-spec {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.sidebar-prod-cta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-signal);
 }
 </style>

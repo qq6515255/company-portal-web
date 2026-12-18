@@ -1,115 +1,101 @@
 <template>
-  <div class="min-h-screen bg-[#FAFAFA] font-sans text-[#064E3B]">
-    <!-- Hero Section -->
-    <section class="relative bg-[#064E3B] py-20 md:py-32 overflow-hidden">
-      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-[#064E3B] to-transparent"></div>
-      <div class="container-base relative z-10 text-center text-white">
-        <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-[#059669]/30 backdrop-blur-md border border-[#10B981]/50 text-white font-medium tracking-widest text-sm rounded-sm uppercase">
-          <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-          GET IN TOUCH
-        </div>
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 tracking-tight">联系我们</h1>
-        <p class="text-lg md:text-xl text-emerald-100 max-w-2xl mx-auto font-light leading-relaxed">
-          专业包装顾问团队24小时在线，随时为您提供产品报价、打样服务及技术支持。
+  <div>
+    <!-- Page Header -->
+    <section class="shuntai-section-tight bg-surface border-b border-hairline">
+      <div class="shuntai-container">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <NuxtLink to="/">首页</NuxtLink>
+          <span>/</span>
+          <span class="text-ink-primary font-600">联系打样</span>
+        </nav>
+
+        <h1 class="page-title">联系顺泰源头工厂 · 预约打样与核价</h1>
+        <p class="page-desc">
+          企微直连 + 座机直拨 + 轻量直推企微询盘表单三线贯通，{{ RESPONSE_PROMISE }}。
         </p>
       </div>
     </section>
 
-    <!-- Contact Section -->
-    <section class="py-16 md:py-24 bg-[#FAFAFA] -mt-10 relative z-20">
-      <div class="container-base">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-          
-          <!-- Contact Info Column (Left) -->
-          <div class="lg:col-span-5 space-y-8">
-            <div class="bg-white rounded-sm shadow-md border border-gray-100 p-8 hover:border-[#10B981]/30 transition-colors duration-300">
-              <h2 class="text-2xl font-heading font-bold text-[#064E3B] mb-8 border-l-4 border-[#10B981] pl-4">联系方式</h2>
-              <div class="space-y-6">
-                <div class="flex items-start gap-5 group">
-                  <div class="w-12 h-12 bg-[#ECFDF5] rounded-sm flex items-center justify-center text-[#10B981] group-hover:bg-[#10B981] group-hover:text-white transition-colors duration-300 shrink-0">
-                    <span class="i-carbon-location text-2xl"></span>
-                  </div>
-                  <div>
-                    <h3 class="font-heading font-bold text-[#064E3B] mb-1">工厂地址</h3>
-                    <p class="text-[#064E3B]/70 leading-relaxed">{{ companyAddress }}</p>
-                    <p class="text-[#10B981] text-sm mt-2 font-medium">导航搜索"珠海市顺泰包装"即可到达</p>
-                  </div>
+    <!-- 5/7 Split Contact & Inquiry Section -->
+    <section class="shuntai-section-tight">
+      <div class="shuntai-container">
+        <div class="contact-split">
+          <!-- Left 5 Cols: WeCom + Contact Details + Static Location Card -->
+          <div class="contact-left">
+            <WeComQrCard
+              variant="default"
+              badge-text="首选方式 · 企业微信「联系我」"
+              title="微信扫码直连工厂业务"
+              description="支持直接发送图纸、实物照片与尺寸要求，工作日 30 分钟内响应报价。"
+              :show-form-link="false"
+            />
+
+            <div class="info-panel">
+              <div class="info-row">
+                <div>
+                  <div class="info-label">工厂直拨座机</div>
+                  <a :href="`tel:${COMPANY_PHONE_TEL}`" class="info-phone mono-num">
+                    {{ COMPANY_PHONE }}
+                  </a>
                 </div>
-                
-                <div class="w-full h-px bg-gray-100"></div>
-                
-                <div class="flex items-start gap-5 group">
-                  <div class="w-12 h-12 bg-[#ECFDF5] rounded-sm flex items-center justify-center text-[#10B981] group-hover:bg-[#10B981] group-hover:text-white transition-colors duration-300 shrink-0">
-                    <span class="i-carbon-phone text-2xl"></span>
-                  </div>
-                  <div>
-                    <h3 class="font-heading font-bold text-[#064E3B] mb-1">联系电话</h3>
-                    <p class="text-[#064E3B]/70 font-bold text-lg">{{ companyPhone }}</p>
-                    <p class="text-[#064E3B]/60 text-sm mt-1">工作时间内快速响应，支持报价与打样咨询</p>
-                  </div>
+                <div class="info-row-actions">
+                  <a :href="`tel:${COMPANY_PHONE_TEL}`" class="st-btn st-btn-brand st-btn-sm">
+                    拨号
+                  </a>
+                  <button
+                    type="button"
+                    class="st-btn st-btn-outline st-btn-sm"
+                    @click="copyToClipboard(COMPANY_PHONE, `已复制座机：${COMPANY_PHONE}`)"
+                  >
+                    复制
+                  </button>
                 </div>
-                
-                <div class="w-full h-px bg-gray-100"></div>
-                
-                <div class="flex items-start gap-5 group">
-                  <div class="w-12 h-12 bg-[#ECFDF5] rounded-sm flex items-center justify-center text-[#10B981] group-hover:bg-[#10B981] group-hover:text-white transition-colors duration-300 shrink-0">
-                    <span class="i-carbon-email text-2xl"></span>
-                  </div>
-                  <div>
-                    <h3 class="font-heading font-bold text-[#064E3B] mb-1">电子邮箱</h3>
-                    <p class="text-[#064E3B]/70">{{ companyEmail }}</p>
-                    <p class="text-[#064E3B]/60 text-sm mt-1">欢迎通过邮箱发送图纸、规格和采购需求</p>
-                  </div>
+              </div>
+
+              <div class="info-row">
+                <div>
+                  <div class="info-label">统一营业时间</div>
+                  <div class="info-value">{{ BUSINESS_HOURS }}</div>
                 </div>
-                
-                <div class="w-full h-px bg-gray-100"></div>
-                
-                <div class="flex items-start gap-5 group">
-                  <div class="w-12 h-12 bg-[#ECFDF5] rounded-sm flex items-center justify-center text-[#10B981] group-hover:bg-[#10B981] group-hover:text-white transition-colors duration-300 shrink-0">
-                    <span class="i-carbon-time text-2xl"></span>
-                  </div>
-                  <div>
-                    <h3 class="font-heading font-bold text-[#064E3B] mb-1">营业时间</h3>
-                    <p class="text-[#064E3B]/70">周一至周六: 08:30 - 18:00</p>
-                    <p class="text-[#F97316] text-sm mt-1 font-medium">工厂24小时在线响应</p>
-                  </div>
+                <span class="response-pill mono-num">30 分钟响应</span>
+              </div>
+
+              <div class="info-row">
+                <div>
+                  <div class="info-label">业务邮箱</div>
+                  <div class="info-value mono-num">{{ COMPANY_EMAIL }}</div>
                 </div>
+                <button
+                  type="button"
+                  class="st-btn st-btn-outline st-btn-sm"
+                  @click="copyToClipboard(COMPANY_EMAIL, '已复制业务邮箱 ✓')"
+                >
+                  复制
+                </button>
+              </div>
+
+              <div class="info-row">
+                <div>
+                  <div class="info-label">工厂地址（邮编 {{ COMPANY_POSTAL_CODE }}）</div>
+                  <div class="info-value leading-snug">{{ COMPANY_ADDRESS }}</div>
+                </div>
+                <button
+                  type="button"
+                  class="st-btn st-btn-outline st-btn-sm"
+                  @click="copyToClipboard(COMPANY_ADDRESS, '已复制工厂地址 ✓')"
+                >
+                  复制地址
+                </button>
               </div>
             </div>
 
-            <!-- Social Media -->
-            <div class="bg-white rounded-sm shadow-md border border-gray-100 p-8 hover:border-[#10B981]/30 transition-colors duration-300">
-              <h2 class="text-xl font-heading font-bold text-[#064E3B] mb-6 border-l-4 border-[#10B981] pl-4">即时在线客服</h2>
-              <div class="flex flex-wrap gap-4">
-                <QqChat />
-              </div>
-              <p class="text-[#064E3B]/50 text-sm mt-6 bg-[#ECFDF5] p-3 rounded-sm border border-[#10B981]/20">
-                <span class="i-carbon-idea text-[#10B981] mr-1"></span>点击 QQ 咨询可直接联系在线客服，获取最新产品画册及免费打样服务。
-              </p>
-            </div>
+            <LocationCard />
           </div>
 
-          <!-- Contact Form & Map Column (Right) -->
-          <div class="lg:col-span-7 space-y-8">
-            <div class="bg-white rounded-sm shadow-md border border-gray-100 p-8 lg:p-10">
-              <div class="mb-8">
-                <h2 class="text-3xl font-heading font-bold text-[#064E3B] mb-2">获取包装方案</h2>
-                <p class="text-[#064E3B]/60">请填写您的需求，我们的包装工程师将在 30 分钟内与您联系。</p>
-              </div>
-              <!-- Styling the ContactForm inside via deep selectors if necessary or assuming it adopts parent styles -->
-              <div class="contact-form-wrapper">
-                <ContactForm />
-              </div>
-            </div>
-            
-            <!-- Map -->
-            <div class="bg-white rounded-sm shadow-md border border-gray-100 overflow-hidden relative group">
-              <div class="absolute inset-0 bg-[#064E3B]/5 group-hover:opacity-0 transition-opacity duration-500 z-10 pointer-events-none"></div>
-              <MapEmbed height="400px" />
-            </div>
+          <!-- Right 7 Cols: Lightweight Inquiry Form -->
+          <div>
+            <InquiryForm context-id="contact" anchor-id="inquiry" />
           </div>
-
         </div>
       </div>
     </section>
@@ -117,57 +103,143 @@
 </template>
 
 <script setup lang="ts">
-import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_PHONE } from '~/utils/contactInfo'
+import { useSeoPage } from '~/composables/useSeoPage'
+import { useToast } from '~/composables/useToast'
+import {
+  BUSINESS_HOURS,
+  COMPANY_ADDRESS,
+  COMPANY_EMAIL,
+  COMPANY_PHONE,
+  COMPANY_PHONE_TEL,
+  COMPANY_POSTAL_CODE,
+  RESPONSE_PROMISE
+} from '~/utils/contactInfo'
 
-const companyPhone = COMPANY_PHONE
-const companyEmail = COMPANY_EMAIL
-const companyAddress = COMPANY_ADDRESS
-
-useHead({
-  title: '联系我们 - 珠海市顺泰包装材料有限公司',
-  meta: [
-    { name: 'description', content: `珠海市顺泰包装材料有限公司联系方式：电话${companyPhone}，地址${companyAddress}。支持在线咨询、包装材料报价、定制服务。` },
-    { name: 'keywords', content: '珠海包装材料厂家,顺泰包装联系方式,珠海包装材料电话,珠海包装厂家地址,包装材料报价' },
-    { property: 'og:title', content: '联系我们 - 珠海市顺泰包装材料有限公司' },
-    { property: 'og:description', content: `联系我们获取包装材料报价、定制服务。电话：${companyPhone}，地址：珠海市金湾区` },
-    { property: 'og:url', content: 'https://suntaizh.cn/contact' }
-  ]
+useSeoPage({
+  title: '联系打样 | 顺泰包装 · 预约打样报价与珠海金湾厂区导航',
+  description: '联系珠海市顺泰包装材料有限公司：座机 0756-8677810，地址广东省珠海市金湾区创业北路20号厂房（三期），工作日 30 分钟内企微/电话响应，支持在线提交打样询盘。',
+  path: '/contact'
 })
+
+const { copyToClipboard } = useToast()
 </script>
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+<style scoped>
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
 
-.font-heading {
-  font-family: 'Lexend', sans-serif;
-}
-.font-sans {
-  font-family: 'Source Sans 3', sans-serif;
+.breadcrumb a {
+  color: var(--ink-secondary);
+  text-decoration: none;
 }
 
-/* Add custom styling for the contact form to match the theme if needed */
-.contact-form-wrapper :deep(input),
-.contact-form-wrapper :deep(textarea) {
-  border-radius: 0.125rem;
-  border-color: #e5e7eb;
+.breadcrumb a:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
 }
-.contact-form-wrapper :deep(input:focus),
-.contact-form-wrapper :deep(textarea:focus) {
-  border-color: #10B981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+
+.page-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 8px;
 }
-.contact-form-wrapper :deep(button) {
-  background-color: #064E3B;
-  border-radius: 0.125rem;
-  text-transform: uppercase;
-  font-family: 'Lexend', sans-serif;
+
+@media (max-width: 767px) {
+  .page-title {
+    font-size: 24px;
+  }
+}
+
+.page-desc {
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.contact-split {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .contact-split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.contact-left {
+  display: grid;
+  gap: 18px;
+}
+
+.info-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.info-row:first-child {
+  padding-top: 0;
+}
+
+.info-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.info-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.info-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+.info-phone {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.info-value {
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  transition: all 0.3s ease;
+  color: var(--ink-primary);
 }
-.contact-form-wrapper :deep(button:hover) {
-  background-color: #10B981;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+
+.response-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--status-success);
+  background-color: var(--status-success-bg);
+  border: 1px solid var(--status-success-border);
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
 }
 </style>

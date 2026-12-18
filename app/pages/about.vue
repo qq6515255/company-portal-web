@@ -1,220 +1,535 @@
 <template>
-  <div class="min-h-screen bg-[#FAFAFA] font-sans text-[#064E3B]">
-    <!-- Hero Section -->
-    <section class="relative bg-[#064E3B] py-20 md:py-32 overflow-hidden">
-      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-[#064E3B] to-transparent"></div>
-      <div class="container-base relative z-10 text-center text-white">
-        <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-[#059669]/30 backdrop-blur-md border border-[#10B981]/50 text-white font-medium tracking-widest text-sm rounded-sm uppercase">
-          <span class="w-2 h-2 rounded-full bg-[#F97316] animate-pulse"></span>
-          ABOUT SUNTAI
-        </div>
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 tracking-tight">关于顺泰包装</h1>
-        <p class="text-lg md:text-xl text-emerald-100 max-w-2xl mx-auto font-light leading-relaxed">
-          30年专业包装材料生产厂家，为珠三角企业提供工业级优质包装解决方案。
-        </p>
-      </div>
-    </section>
+  <div>
+    <!-- Overview Section -->
+    <section class="shuntai-section-tight bg-surface border-b border-hairline">
+      <div class="shuntai-container">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <NuxtLink to="/">首页</NuxtLink>
+          <span>/</span>
+          <span class="text-ink-primary font-600">源头工厂</span>
+        </nav>
 
-    <!-- Company Story Section -->
-    <section class="py-20 md:py-32 bg-white">
-      <div class="container-base">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          <!-- Image Placeholder -->
-          <div class="relative group">
-            <div class="absolute -inset-4 bg-[#ECFDF5] rounded-lg transform rotate-2 group-hover:rotate-1 transition-transform duration-500"></div>
-            <div class="bg-[#064E3B] relative rounded-lg w-full h-[400px] flex items-center justify-center overflow-hidden shadow-xl border border-[#10B981]/20">
-              <span class="i-carbon-building-large text-8xl text-[#10B981]/40 group-hover:scale-110 transition-transform duration-700"></span>
-              <div class="absolute inset-0 bg-gradient-to-tr from-[#064E3B] to-transparent opacity-80"></div>
-              <span class="absolute bottom-6 right-6 text-white/50 font-heading font-bold tracking-widest">SUNTAI FACTORY</span>
-            </div>
-          </div>
-          <!-- Text Content -->
+        <div class="about-hero-split">
           <div>
-            <h2 class="text-3xl md:text-4xl font-heading font-bold text-[#064E3B] mb-8">企业<span class="text-[#10B981]">简介</span></h2>
-            <p class="text-[#064E3B]/80 leading-relaxed text-lg mb-6">
-              <strong>珠海市顺泰包装材料有限公司</strong>成立于1996年，是一家专业从事包装材料生产、销售的企业。公司位于广东省珠海市金湾区，拥有标准化的生产车间和完善的检测设备。
+            <div class="about-eyebrow mono-num">
+              <span class="about-eyebrow-dot" aria-hidden="true" />
+              {{ BRAND_EN }} · 始于 {{ FOUNDED_YEAR }}
+            </div>
+            <h1 class="about-title">
+              30 年深耕珠海金湾<br>专注高性价比工业包装直供
+            </h1>
+            <p class="about-paragraph">
+              {{ COMPANY_FULL_NAME }}成立于 {{ FOUNDED_YEAR }} 年，坐落于{{ COMPANY_ADDRESS }}，是一家专业从事工业包装材料生产与销售的源头制造企业。
             </p>
-            <p class="text-[#064E3B]/80 leading-relaxed text-lg mb-6">
-              我们主要产品包括：<strong>珍珠棉、泡沫棉</strong>（缓冲防震材料）、<strong>透明胶、双面胶、海绵胶</strong>（粘接密封材料）、<strong>打包带、保护膜</strong>（捆扎防护材料）以及<strong>各种规格制袋</strong>等。广泛应用于电子、家具、建材、食品、医药等行业的包装需求。
+            <p class="about-paragraph">
+              公司主营珍珠棉、泡沫棉、EVA 泡棉、工业胶带、PP/PET 打包带、缠绕膜、PE 保护膜、海绵胶条及各类定制复合/自立/防静电包装袋。秉承“质量第一、规格实标、稳定交付”的经营理念，{{ SERVICE_REGION }}。
             </p>
-            <p class="text-[#064E3B]/80 leading-relaxed text-lg">
-              秉承“质量第一、客户至上”的经营理念，我们为<strong>珠海、中山、江门</strong>等珠三角地区企业提供极具性价比的包装解决方案。
-            </p>
-            <div class="flex flex-wrap gap-4 mt-10">
-              <div class="px-6 py-5 bg-[#ECFDF5] rounded-sm flex-1 min-w-[120px] border-l-4 border-[#10B981]">
-                <div class="text-3xl font-heading font-bold text-[#064E3B]">500<span class="text-[#10B981]">+</span></div>
-                <div class="text-[#064E3B]/60 text-sm mt-1 uppercase tracking-wider">服务企业</div>
-              </div>
-              <div class="px-6 py-5 bg-[#ECFDF5] rounded-sm flex-1 min-w-[120px] border-l-4 border-[#F97316]">
-                <div class="text-3xl font-heading font-bold text-[#064E3B]">30<span class="text-[#F97316]">Y</span></div>
-                <div class="text-[#064E3B]/60 text-sm mt-1 uppercase tracking-wider">行业经验</div>
-              </div>
-              <div class="px-6 py-5 bg-[#ECFDF5] rounded-sm flex-1 min-w-[120px] border-l-4 border-[#059669]">
-                <div class="text-3xl font-heading font-bold text-[#064E3B]">50<span class="text-[#059669]">+</span></div>
-                <div class="text-[#064E3B]/60 text-sm mt-1 uppercase tracking-wider">产品矩阵</div>
-              </div>
+            <div class="about-ctas">
+              <NuxtLink to="/contact#inquiry" class="st-btn st-btn-signal">
+                预约打样 / 获取报价
+              </NuxtLink>
+              <NuxtLink to="/contact#location" class="st-btn st-btn-outline">
+                查看金湾厂区导航
+              </NuxtLink>
+            </div>
+          </div>
+
+          <div class="about-main-photo st-img-frame">
+            <img
+              :src="mainWorkshopImage"
+              alt="顺泰包装珠海金湾数控分切主产线车间实景"
+              width="1600"
+              height="900"
+              loading="eager"
+              class="w-full h-full object-cover block"
+            >
+            <div class="about-photo-plate">
+              <span>{{ COMPANY_ADDRESS }}</span>
+              <span class="mono-num text-[#94A3B8]">EST. {{ FOUNDED_YEAR }}</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Company Timeline -->
-    <section class="py-20 md:py-32 bg-[#FAFAFA] border-y border-gray-200">
-      <div class="container-base">
-        <div class="text-center mb-16">
-          <h2 class="text-3xl md:text-4xl font-heading font-bold text-[#064E3B] mb-4">发展<span class="text-[#10B981]">历程</span></h2>
-          <p class="text-[#064E3B]/60 uppercase tracking-widest text-sm">Milestones & History</p>
-        </div>
-        
-        <!-- Desktop Timeline -->
-        <div class="hidden md:block relative max-w-4xl mx-auto">
-          <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-[#10B981]/30 transform -translate-x-1/2"></div>
-          
-          <div class="space-y-16">
-            <div class="relative flex items-center group" v-for="(event, index) in timeline" :key="event.year">
-              <div class="w-1/2 pr-12 text-right" :class="index % 2 === 0 ? '' : 'order-3 text-left pr-0 pl-12'">
-                <div class="bg-white p-8 rounded-sm shadow-sm border border-gray-100 group-hover:border-[#10B981]/50 group-hover:shadow-md transition-all duration-300">
-                  <span class="text-[#10B981] font-heading font-bold text-3xl">{{ event.year }}</span>
-                  <h3 class="text-xl font-heading font-bold text-[#064E3B] mt-2">{{ event.title }}</h3>
-                  <p class="text-[#064E3B]/70 mt-3 leading-relaxed">{{ event.desc }}</p>
-                </div>
-              </div>
-              <div class="absolute left-1/2 transform -translate-x-1/2 w-5 h-5 bg-[#F97316] rounded-full border-4 border-white shadow-md z-10 group-hover:scale-125 transition-transform duration-300" :class="index % 2 === 0 ? '' : 'order-2'"></div>
-              <div class="w-1/2 pl-12" :class="index % 2 === 0 ? '' : 'order-1 pr-12 pl-0'"></div>
+    <!-- Optional Verified Metrics (Skipped completely when empty) -->
+    <section
+      v-if="verifiedMetrics.length > 0"
+      class="shuntai-section-tight bg-steel-mist border-b border-hairline"
+      data-testid="about-verified-metrics"
+    >
+      <div class="shuntai-container">
+        <div class="metrics-grid">
+          <div v-for="metric in verifiedMetrics" :key="metric.label" class="metric-card">
+            <div class="metric-val mono-num">
+              {{ metric.value }}<span v-if="metric.unit" class="metric-unit">{{ metric.unit }}</span>
             </div>
-          </div>
-        </div>
-        
-        <!-- Mobile Timeline -->
-        <div class="md:hidden space-y-8">
-          <div v-for="event in timeline" :key="event.year" class="flex gap-6">
-            <div class="flex-shrink-0 flex flex-col items-center">
-              <div class="w-12 h-12 bg-[#ECFDF5] rounded-full flex items-center justify-center text-[#10B981] font-heading font-bold border border-[#10B981]/20">{{ event.year.toString().slice(-2) }}</div>
-              <div class="w-0.5 h-full bg-[#10B981]/20 mt-4"></div>
-            </div>
-            <div class="flex-1 bg-white p-6 rounded-sm shadow-sm border border-gray-100 pb-8">
-              <span class="text-[#10B981] font-heading font-bold text-xl">{{ event.year }}</span>
-              <h3 class="font-heading font-bold text-[#064E3B] text-lg mt-1">{{ event.title }}</h3>
-              <p class="text-[#064E3B]/70 mt-2">{{ event.desc }}</p>
-            </div>
+            <div class="metric-label">{{ metric.label }}</div>
+            <div v-if="metric.note" class="metric-note">{{ metric.note }}</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Qualifications Section -->
-    <!-- <section class="py-20 md:py-32 bg-white">
-      <div class="container-base">
-        <div class="text-center mb-16">
-          <h2 class="text-3xl md:text-4xl font-heading font-bold text-[#064E3B] mb-4">资质<span class="text-[#10B981]">认证</span></h2>
-          <p class="text-[#064E3B]/60 uppercase tracking-widest text-sm">Certifications & Awards</p>
+    <!-- 4-Milestone Development Timeline (Corrected: 更换厂房) -->
+    <section class="shuntai-section-tight">
+      <div class="shuntai-container">
+        <div class="mb-7">
+          <h2 class="section-heading">发展历程（1996 — 2025）</h2>
+          <p class="section-sub">三十年聚焦工业防护包装主业，持续完善产线工艺与珠三角本地服务响应能力。</p>
         </div>
-        
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-10">
-          <div v-for="cert in certifications" :key="cert.name" class="bg-[#ECFDF5] rounded-sm p-8 text-center border border-[#10B981]/10 hover:border-[#10B981]/40 hover:shadow-lg transition-all duration-300 group">
-            <div class="w-20 h-20 mx-auto mb-6 flex items-center justify-center bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform duration-300">
-              <span class="i-carbon-certificate text-4xl text-[#10B981]"></span>
-            </div>
-            <h3 class="font-heading font-bold text-[#064E3B] text-lg">{{ cert.name }}</h3>
-            <p class="text-[#064E3B]/60 text-sm mt-2">{{ cert.desc }}</p>
-          </div>
+
+        <div class="timeline-4">
+          <article v-for="item in companyMilestones" :key="item.year" class="tl-card">
+            <div class="tl-year mono-num">{{ item.year }}</div>
+            <h3 class="tl-title">{{ item.title }}</h3>
+            <p class="tl-desc">{{ item.description }}</p>
+          </article>
         </div>
       </div>
-    </section> -->
+    </section>
 
-    <!-- Team Section -->
-    <!-- <section class="py-20 md:py-32 bg-[#064E3B]">
-      <div class="container-base">
-        <div class="text-center mb-16">
-          <h2 class="text-3xl md:text-4xl font-heading font-bold text-white mb-4">核心<span class="text-[#10B981]">团队</span></h2>
-          <p class="text-emerald-100/60 uppercase tracking-widest text-sm">Meet The Experts</p>
+    <!-- 4-Grid Real Factory Photo Wall -->
+    <section class="shuntai-section-tight bg-surface border-y border-hairline">
+      <div class="shuntai-container">
+        <div class="mb-7">
+          <h2 class="section-heading">顺泰金湾厂区实景与核心设备</h2>
+          <p class="section-sub">覆盖数控分切、多辊复卷、EPE 成品仓储及打托发货全流程，欢迎珠三角企业客户预约现场验厂看样。</p>
         </div>
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div v-for="(member, index) in team" :key="member.name" class="bg-[#059669]/20 backdrop-blur border border-white/10 rounded-sm overflow-hidden hover:border-[#10B981]/50 hover:-translate-y-2 transition-all duration-300">
-            <div class="h-60 bg-[#059669]/40 flex items-center justify-center relative overflow-hidden">
-              <span class="i-carbon-user-avatar-filled-alt text-7xl text-white/20"></span>
-              <div class="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-[#064E3B] to-transparent"></div>
-            </div>
-            <div class="p-6 text-center relative z-10 -mt-8">
-              <h3 class="font-heading font-bold text-white text-xl">{{ member.name }}</h3>
-              <p class="inline-block bg-[#10B981]/20 text-[#10B981] text-xs font-bold px-3 py-1 rounded-sm uppercase tracking-wider mt-2 mb-4">{{ member.title }}</p>
-              <p class="text-emerald-100/70 text-sm">{{ member.desc }}</p>
-            </div>
-          </div>
+
+        <div class="factory-4-grid">
+          <figure v-for="scene in resolvedScenes" :key="scene.id" class="factory-tile st-img-frame">
+            <img
+              :src="scene.image"
+              :alt="scene.caption"
+              :width="scene.width"
+              :height="scene.height"
+              loading="lazy"
+              class="w-full h-full object-cover block"
+            >
+            <figcaption class="factory-tile-tag mono-num">
+              {{ scene.index }} · {{ scene.title }}
+            </figcaption>
+          </figure>
         </div>
       </div>
-    </section> -->
+    </section>
 
-    <!-- CTA Section -->
-    <section class="py-20 bg-[#F97316] relative overflow-hidden">
-      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
-      <div class="container-base text-center relative z-10">
-        <h2 class="text-3xl md:text-4xl font-heading font-bold mb-6 text-white tracking-tight">准备好提升您的包装品质了吗？</h2>
-        <p class="text-white/90 mb-10 text-lg max-w-2xl mx-auto">我们的团队随时为您提供专业的评估与定制化解决方案。</p>
-        <NuxtLink to="/contact" class="inline-flex items-center gap-2 bg-white text-[#F97316] px-10 py-4 rounded-sm font-heading font-bold text-lg uppercase tracking-wider hover:bg-gray-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-          联系我们
-          <span class="i-carbon-arrow-right text-xl"></span>
-        </NuxtLink>
+    <!-- 4-Dimensional Quality & Delivery Assurance -->
+    <section class="shuntai-section-tight bg-factory industrial-grid-light">
+      <div class="shuntai-container">
+        <div class="mb-7">
+          <h2 class="section-heading">品控与交付四维保障</h2>
+          <p class="section-sub">坚持源头厂直供标准，从原料入库到装车交付全过程严格把关，{{ RESPONSE_PROMISE }}。</p>
+        </div>
+
+        <div class="qc-4-grid">
+          <article v-for="item in qualityAssurances" :key="item.code" class="qc-card">
+            <span class="qc-code mono-num">{{ item.code }}</span>
+            <h3 class="qc-title">{{ item.title }}</h3>
+            <p class="qc-desc">{{ item.description }}</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optional Genuine Certificates Wall (Skipped completely when empty) -->
+    <section
+      v-if="certificates.length > 0"
+      class="shuntai-section-tight bg-surface border-t border-hairline"
+      data-testid="about-certificates"
+    >
+      <div class="shuntai-container">
+        <div class="mb-7">
+          <h2 class="section-heading">企业资质与检测报告</h2>
+        </div>
+
+        <div class="cert-grid">
+          <article v-for="cert in certificates" :key="cert.id" class="cert-card">
+            <div class="cert-frame st-img-frame">
+              <img
+                :src="resolveAsset(cert.image)"
+                :alt="cert.title"
+                loading="lazy"
+                class="w-full h-full object-contain block"
+              >
+            </div>
+            <div class="p-4">
+              <h3 class="text-15px font-700 text-ink-primary m-0">{{ cert.title }}</h3>
+              <p class="text-12.5px text-ink-muted mt-1 mb-0">{{ cert.issuer }}</p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-const timeline = [
-  { year: 1996, title: '企业成立', desc: '珠海市顺泰包装材料有限公司正式成立' },
-  { year: 2015, title: '规模扩张', desc: '更换产房，扩大产能' },
-  { year: 2023, title: '产品升级', desc: '新增珍珠棉生产线，产品线更加丰富' },
-  { year: 2025, title: '服务深化', desc: '为珠三角500+企业提供包装解决方案' },
-]
+import { computed } from 'vue'
+import { useRuntimeConfig } from '#imports'
+import { useSeoPage } from '~/composables/useSeoPage'
+import { resolvePublicAssetUrl } from '~/utils/publicAsset'
+import {
+  BRAND_EN,
+  COMPANY_ADDRESS,
+  COMPANY_FULL_NAME,
+  FOUNDED_YEAR,
+  RESPONSE_PROMISE,
+  SERVICE_REGION
+} from '~/utils/contactInfo'
+import {
+  certificates,
+  companyMilestones,
+  factoryScenes,
+  qualityAssurances,
+  verifiedMetrics
+} from '~/utils/factoryConfig'
 
-const certifications = [
-  { name: 'ISO9001', desc: '质量管理体系认证' },
-  { name: 'ISO14001', desc: '环境管理体系认证' },
-  { name: '安全生产', desc: '安全生产标准化企业' },
-  { name: '诚信企业', desc: '守合同重信用企业' },
-]
+const config = useRuntimeConfig()
+const resolveAsset = (path: string) => resolvePublicAssetUrl(path, config.app.cdnURL)
 
-const team = [
-  { name: '张经理', title: '总经理', desc: '20年包装行业经验' },
-  { name: '李工', title: '技术总监', desc: '资深包装工程师' },
-  { name: '王主管', title: '生产主管', desc: '专注品质管理30年' },
-  { name: '陈小姐', title: '销售经理', desc: '专业服务珠三角客户' },
-]
-
-useHead({
-  title: '关于我们 - 珠海市顺泰包装材料有限公司',
-  meta: [
-    { name: 'description', content: '了解珠海市顺泰包装材料有限公司的发展历程、资质认证和核心团队。30年专业生产珍珠棉、泡沫棉、透明胶、双面胶、打包带等包装材料厂家。' },
-    { name: 'keywords', content: '珠海包装厂家,顺泰包装,包装材料公司,珠海包装材料,关于我们' },
-    { property: 'og:title', content: '关于我们 - 珠海市顺泰包装材料有限公司' },
-    { property: 'og:description', content: '30年专业包装材料生产厂家，为珠三角企业提供优质包装解决方案' },
-    { property: 'og:url', content: 'https://suntaizh.cn/about' }
-  ]
+useSeoPage({
+  title: '源头工厂 | 珠海市顺泰包装材料有限公司 · 始于1996年',
+  description: '珠海市顺泰包装材料有限公司成立于1996年，位于珠海金湾创业北路20号厂房（三期），专注工业防护包装材料源头生产、品控抽检与珠三角快捷配送。',
+  path: '/about',
+  ogImage: '/images/v2/factory/factory-workshop.webp'
 })
+
+const resolvedScenes = computed(() =>
+  factoryScenes.map(scene => ({
+    ...scene,
+    image: resolveAsset(scene.image)
+  }))
+)
+
+const mainWorkshopImage = computed(() => resolvedScenes.value[0]!.image)
 </script>
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
-
-.font-heading {
-  font-family: 'Lexend', sans-serif;
+<style scoped>
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 22px;
 }
-.font-sans {
-  font-family: 'Source Sans 3', sans-serif;
+
+.breadcrumb a {
+  color: var(--ink-secondary);
+  text-decoration: none;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+.breadcrumb a:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+.about-hero-split {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 36px;
+  align-items: center;
+}
+
+@media (max-width: 1023px) {
+  .about-hero-split {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+
+.about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-primary);
+  background-color: var(--brand-tint);
+  border: 1px solid #C6DCDC;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  margin-bottom: 16px;
+}
+
+.about-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--accent-signal);
+}
+
+.about-title {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+  margin: 0 0 16px;
+}
+
+@media (max-width: 767px) {
+  .about-title {
+    font-size: 24px;
   }
+}
+
+.about-paragraph {
+  font-size: 15px;
+  color: var(--ink-secondary);
+  line-height: 1.75;
+  margin: 0 0 14px;
+}
+
+.about-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.about-main-photo {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  aspect-ratio: 16 / 10;
+}
+
+.about-photo-plate {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  background-color: rgba(11, 22, 26, 0.86);
+  color: #FFFFFF;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.section-heading {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 8px;
+}
+
+@media (max-width: 767px) {
+  .section-heading {
+    font-size: 22px;
+  }
+}
+
+.section-sub {
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+  margin: 0;
+  max-width: 680px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 767px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.metric-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.metric-val {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.metric-unit {
+  font-size: 14px;
+  color: var(--accent-signal);
+  margin-left: 3px;
+}
+
+.metric-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-top: 4px;
+}
+
+.metric-note {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.timeline-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1023px) {
+  .timeline-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .timeline-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tl-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-top: 3px solid var(--brand-primary);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.tl-year {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--brand-primary);
+  margin-bottom: 6px;
+}
+
+.tl-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 8px;
+}
+
+.tl-desc {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.factory-4-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1023px) {
+  .factory-4-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .factory-4-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.factory-tile {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  aspect-ratio: 4 / 3;
+  margin: 0;
+}
+
+.factory-tile-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  background-color: rgba(17, 24, 28, 0.84);
+  color: #FFFFFF;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+}
+
+.qc-4-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1023px) {
+  .qc-4-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .qc-4-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qc-card {
+  background-color: #FFFFFF;
+  border: 1px solid #CFD9DF;
+  border-left: 3px solid var(--brand-primary);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.qc-code {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-signal);
+  margin-bottom: 8px;
+}
+
+.qc-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 8px;
+}
+
+.qc-desc {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 767px) {
+  .cert-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cert-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.cert-frame {
+  aspect-ratio: 4 / 3;
+  padding: 16px;
 }
 </style>

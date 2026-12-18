@@ -8,6 +8,9 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "verify:build": "node scripts/verify-static-build.mjs",
     "deploy": "bash scripts/deploy/oss-cdn.sh",
     "deploy:oss-cdn": "bash scripts/deploy/oss-cdn.sh",
     "deploy:ecs": "bash scripts/deploy/ecs.sh",
@@ -25,6 +28,12 @@
     "vue-router": "^5.0.4"
   },
   "devDependencies": {
-    "@unocss/reset": "^66.6.8"
+    "@unocss/reset": "^66.6.8",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.3"
   }
 }

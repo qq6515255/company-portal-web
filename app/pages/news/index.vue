@@ -1,138 +1,298 @@
 <template>
-  <div class="min-h-screen bg-[#FAFAFA] font-sans text-[#064E3B]">
-    <!-- Hero -->
-    <section class="relative bg-[#064E3B] py-20 md:py-32 overflow-hidden">
-      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-[#064E3B] to-transparent"></div>
-      <div class="container-base relative z-10 text-center text-white">
-        <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-[#059669]/30 backdrop-blur-md border border-[#10B981]/50 text-white font-medium tracking-widest text-sm rounded-sm uppercase">
-          <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-          NEWS & ARTICLES
-        </div>
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 tracking-tight">新闻资讯</h1>
-        <p class="text-lg md:text-xl text-emerald-100 max-w-2xl mx-auto font-light leading-relaxed">
-          包装行业动态、产品知识、公司新闻，助您掌握最新行业趋势
+  <div>
+    <!-- Header -->
+    <section class="shuntai-section-tight bg-surface border-b border-hairline">
+      <div class="shuntai-container">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <NuxtLink to="/">首页</NuxtLink>
+          <span>/</span>
+          <span class="text-ink-primary font-600">选型指南</span>
+        </nav>
+
+        <h1 class="page-title">包装选型与采购降本指南</h1>
+        <p class="page-desc">
+          面向制造企业采购与包装工程师的工业材质对照手册，涵盖 EPE 缓冲、BOPP 胶带、PE 保护膜剥离力与包装降本实操策略。
         </p>
       </div>
     </section>
 
-    <!-- Category Filter -->
-    <section class="py-8 bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
-      <div class="container-base">
-        <div class="flex flex-wrap justify-center gap-3">
-          <button
-            v-for="cat in newsCategories"
-            :key="cat"
-            @click="activeCategory = cat"
-            :class="[
-              'px-6 py-2.5 rounded-sm font-heading font-medium transition-all duration-300 uppercase tracking-wide text-sm',
-              activeCategory === cat
-                ? 'bg-[#10B981] text-white shadow-md shadow-[#10B981]/30 -translate-y-0.5'
-                : 'bg-[#ECFDF5] text-[#064E3B] hover:bg-[#D1FAE5] hover:text-[#059669]'
-            ]"
-          >
-            {{ cat }}
-          </button>
+    <!-- Filter & Cards -->
+    <section class="shuntai-section-tight">
+      <div class="shuntai-container">
+        <div class="filter-bar">
+          <div class="filter-tabs" role="tablist" aria-label="选型指南分类">
+            <button
+              v-for="cat in newsCategories"
+              :key="cat"
+              type="button"
+              role="tab"
+              :aria-selected="selectedCategory === cat"
+              class="filter-tab"
+              :class="{ 'is-active': selectedCategory === cat }"
+              @click="selectedCategory = cat"
+            >
+              <span>{{ cat }}</span>
+              <span class="tab-cnt mono-num">({{ getCount(cat) }})</span>
+            </button>
+          </div>
+          <span class="mono-num text-12px text-ink-muted">共 {{ filteredNews.length }} 篇实用指南</span>
         </div>
-      </div>
-    </section>
 
-    <!-- News Grid -->
-    <section class="py-16 md:py-24 bg-[#FAFAFA]">
-      <div class="container-base">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="news-grid">
           <NuxtLink
-            v-for="(item, index) in filteredNews"
+            v-for="item in filteredNews"
             :key="item.slug"
             :to="`/news/${item.slug}`"
-            class="group bg-white rounded-lg shadow-sm hover:shadow-xl border border-gray-100 hover:border-[#10B981]/30 transition-all duration-500 overflow-hidden flex flex-col"
-            :style="{ animationDelay: `${index * 100}ms` }"
-            style="animation: fadeUp 0.6s ease-out forwards;"
+            class="news-card st-card-hover"
           >
-            <div class="relative overflow-hidden">
-              <div class="bg-[#064E3B] w-full h-56 flex items-center justify-center group-hover:bg-[#059669] transition-colors duration-500">
-                <span class="i-carbon-document text-6xl text-[#10B981]/40 group-hover:text-white/30 group-hover:scale-110 transition-all duration-500"></span>
-              </div>
-              <span class="absolute top-4 left-4 bg-[#F97316]/90 backdrop-blur text-white text-xs px-3 py-1.5 rounded-sm font-heading uppercase tracking-wider">
-                {{ item.category }}
-              </span>
+            <div class="news-cover st-img-frame">
+              <img
+                :src="item.cover"
+                :alt="item.title"
+                :width="item.width"
+                :height="item.height"
+                loading="lazy"
+                class="news-cover-img"
+              >
+              <span class="news-cover-tag">{{ item.category }}</span>
+              <span class="news-cover-code mono-num">{{ item.code }}</span>
             </div>
-            <div class="p-8 flex-1 flex flex-col">
-              <div class="flex items-center gap-3 text-[#064E3B]/50 text-sm mb-3">
-                <span class="i-carbon-calendar text-sm"></span>
-                <span>{{ item.date }}</span>
-              </div>
-              <h3 class="text-xl font-heading font-bold text-[#064E3B] mb-3 group-hover:text-[#10B981] transition-colors duration-300 line-clamp-2">
-                {{ item.title }}
-              </h3>
-              <p class="text-[#064E3B]/70 mb-6 line-clamp-2 leading-relaxed flex-1">{{ item.summary }}</p>
-              <div class="flex items-center justify-between pt-4 border-t border-gray-100">
-                <div class="flex flex-wrap gap-2">
-                  <span
-                    v-for="tag in item.tags.slice(0, 2)"
-                    :key="tag"
-                    class="text-xs bg-[#ECFDF5] text-[#059669] px-2 py-1 rounded-sm"
-                  >
-                    {{ tag }}
-                  </span>
-                </div>
-                <span class="text-[#F97316] font-heading font-semibold text-sm uppercase tracking-wider flex items-center group-hover:translate-x-1 transition-transform duration-300">
-                  阅读全文 <span class="i-carbon-arrow-right ml-1 text-lg"></span>
-                </span>
-              </div>
+
+            <div class="news-body">
+              <div class="news-meta mono-num">{{ item.date }} · {{ item.readTime }}</div>
+              <h2 class="news-title">{{ item.title }}</h2>
+              <p class="news-excerpt">{{ item.summary }}</p>
+              <div class="news-read-more">阅读完整选型表 →</div>
             </div>
           </NuxtLink>
         </div>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="py-20 bg-[#F97316] relative overflow-hidden">
-      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
-      <div class="container-base text-center relative z-10">
-        <h2 class="text-3xl md:text-5xl font-heading font-bold mb-6 text-white tracking-tight">需要包装解决方案？</h2>
-        <p class="text-white/90 mb-10 text-lg max-w-2xl mx-auto">我们的专家团队随时为您提供专业的评估与定制化解决方案。</p>
-        <NuxtLink to="/contact" class="inline-flex items-center gap-2 bg-white text-[#F97316] px-10 py-4 rounded-sm font-heading font-bold text-lg uppercase tracking-wider hover:bg-gray-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
-        >
-          <span class="i-carbon-phone text-xl"></span>
-          立即联系专家团队
-        </NuxtLink>
       </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-const activeCategory = ref('全部')
-const filteredNews = computed(() => getNewsByCategory(activeCategory.value))
+import { computed, ref } from 'vue'
+import { newsCategories, useNews } from '~/composables/useNews'
+import { useSeoPage } from '~/composables/useSeoPage'
 
-useHead({
-  title: '新闻资讯 - 珠海市顺泰包装材料有限公司',
-  meta: [
-    { name: 'description', content: '了解包装行业最新动态、产品知识、公司新闻。珠海市顺泰包装材料有限公司为您提供专业的包装材料解决方案。' },
-    { name: 'keywords', content: '包装行业新闻,包装材料知识,珍珠棉选购,胶带选购,绿色包装,珠海包装厂' }
-  ]
+useSeoPage({
+  title: '包装选型指南 | 顺泰包装 · EPE缓冲/胶带对比/PE保护膜/降本攻略',
+  description: '顺泰包装工业包装选型知识库：珍珠棉密度厚度对照表、透明胶带与封箱胶带对比、PE保护膜剥离力选型、2026绿色包装趋势及企业包装降本策略。',
+  path: '/news'
+})
+
+const allNews = useNews()
+const selectedCategory = ref<string>('全部')
+
+const getCount = (cat: string) => {
+  if (cat === '全部') return allNews.value.length
+  return allNews.value.filter(item => item.category === cat).length
+}
+
+const filteredNews = computed(() => {
+  if (selectedCategory.value === '全部') return allNews.value
+  return allNews.value.filter(item => item.category === selectedCategory.value)
 })
 </script>
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
-
-.font-heading {
-  font-family: 'Lexend', sans-serif;
+<style scoped>
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
 }
-.font-sans {
-  font-family: 'Source Sans 3', sans-serif;
+
+.breadcrumb a {
+  color: var(--ink-secondary);
+  text-decoration: none;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+.breadcrumb a:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+.page-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 8px;
+}
+
+@media (max-width: 767px) {
+  .page-title {
+    font-size: 24px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+
+.page-desc {
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+  margin: 0;
+  max-width: 680px;
+}
+
+.filter-bar {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-tab {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-tab:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.filter-tab.is-active {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+.tab-cnt {
+  font-size: 11px;
+  opacity: 0.82;
+  margin-left: 4px;
+}
+
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 1023px) {
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 639px) {
+  .news-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.news-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+
+.news-cover {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #FFFFFF;
+}
+
+.news-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.news-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 25, 28, 0.24) 0%, rgba(11, 25, 28, 0.14) 48%, rgba(11, 25, 28, 0.74) 100%);
+  pointer-events: none;
+}
+
+.news-cover-tag,
+.news-cover-code {
+  position: relative;
+  z-index: 2;
+}
+
+.news-cover-tag {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background-color: rgba(15, 43, 46, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.news-cover-code {
+  font-size: 11.5px;
+  color: #E2F1F1;
+}
+
+.news-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.news-meta {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.news-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink-primary);
+  margin: 0 0 8px;
+}
+
+.news-excerpt {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+  margin: 0;
+  flex: 1;
+}
+
+.news-read-more {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-primary);
 }
 </style>

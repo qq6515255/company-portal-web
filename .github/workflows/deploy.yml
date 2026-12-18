@@ -1,4 +1,4 @@
-name: Deploy Production
+name: Deploy Production (v2)
 
 on:
   push:
@@ -21,6 +21,10 @@ concurrency:
   group: production-deploy
   cancel-in-progress: true
 
+env:
+  OSS_PREFIX_V2: company-portal-v2
+  CDN_URL_V2: https://cdn.suntaizh.cn/company-portal-v2
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -42,45 +46,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Resolve CDN URL
-        env:
-          CDN_DOMAIN: ${{ secrets.CDN_DOMAIN }}
-          OSS_PREFIX: ${{ secrets.OSS_PREFIX }}
-          NUXT_APP_CDN_URL: ${{ secrets.NUXT_APP_CDN_URL }}
-        run: |
-          set -euo pipefail
+      - name: Typecheck
+        run: npm run typecheck
 
-          prefix="${OSS_PREFIX:-company-portal}"
-          prefix="${prefix#/}"
-          prefix="${prefix%/}"
-
-          cdn_url="${NUXT_APP_CDN_URL:-}"
-          cdn_url="${cdn_url%/}"
-
-          if [ -z "${cdn_url}" ] && [ -n "${CDN_DOMAIN:-}" ]; then
-            cdn_url="https://${CDN_DOMAIN}"
-          fi
-
-          if [ -n "${cdn_url}" ] && [ -n "${prefix}" ]; then
-            case "${cdn_url}" in
-              */"${prefix}") ;;
-              *)
-                cdn_url="${cdn_url}/${prefix}"
-                ;;
-            esac
-          fi
-
-          echo "NUXT_APP_CDN_URL_EFFECTIVE=${cdn_url}" >> "${GITHUB_ENV}"
-          echo "Resolved CDN URL: ${cdn_url:-<empty>}"
+      - name: Run unit tests
+        run: npm run test
 
       - name: Generate static site
         env:
-          NUXT_APP_CDN_URL: ${{ env.NUXT_APP_CDN_URL_EFFECTIVE }}
-          NUXT_PUBLIC_AMAP_API_KEY: ${{ secrets.NUXT_PUBLIC_AMAP_API_KEY }}
-          NUXT_PUBLIC_AMAP_SECURITY_JS_CODE: ${{ secrets.NUXT_PUBLIC_AMAP_SECURITY_JS_CODE }}
-          NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
-          NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NUXT_APP_CDN_URL: ${{ env.CDN_URL_V2 }}
+          NUXT_PUBLIC_INQUIRY_API_URL: /api/public/website-inquiry
+          NUXT_PUBLIC_WECOM_QR_URL: ${{ vars.NUXT_PUBLIC_WECOM_QR_URL }}
         run: npm run generate
+
+      - name: Verify static build gates (AC-01 ~ AC-11)
+        run: npm run verify:build
 
       - name: Pre-compress static assets
         run: |
@@ -146,29 +126,25 @@ jobs:
             --access-key-secret "${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}" \
             --region "${ALIYUN_REGION:-cn-hangzhou}"
 
-      - name: Sync static files to OSS
+      - name: Sync static files to isolated OSS v2 prefix
         env:
           OSS_BUCKET: ${{ secrets.OSS_BUCKET }}
           OSS_ENDPOINT: ${{ secrets.OSS_ENDPOINT }}
-          OSS_PREFIX: ${{ secrets.OSS_PREFIX }}
           ALIYUN_REGION: ${{ secrets.ALIYUN_REGION }}
           ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
           ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
         run: |
+          set -euo pipefail
           ENDPOINT="${OSS_ENDPOINT:-oss-cn-hangzhou.aliyuncs.com}"
-          PREFIX="${OSS_PREFIX:-company-portal}"
+          PREFIX="${OSS_PREFIX_V2}"
           REGION="${ALIYUN_REGION:-}"
 
           if [ -z "${REGION}" ]; then
-            REGION="$(printf '%s' "${ENDPOINT}" | sed -E 's#^https?://##; s#^oss-##; s#\\..*$##')"
+            REGION="$(printf '%s' "${ENDPOINT}" | sed -E 's#^https?://##; s#^oss-##; s#\..*$##')"
           fi
 
-          PREFIX="${PREFIX#/}"
-          PREFIX="${PREFIX%/}"
-          OSS_BASE="oss://${OSS_BUCKET}"
-          if [ -n "${PREFIX}" ]; then
-            OSS_BASE="${OSS_BASE}/${PREFIX}"
-          fi
+          # Strictly isolated to company-portal-v2/; legacy company-portal/ is untouched for 30s rollback
+          OSS_BASE="oss://${OSS_BUCKET}/${PREFIX}"
 
           cat > ~/.ossutilconfig <<CFGEOF
           [Credentials]
@@ -191,45 +167,23 @@ jobs:
               --cache-control "public,max-age=31536000,immutable"
           fi
 
-          if [ -d .output/public/images ]; then
-            ./ossutil sync .output/public/images/ "${OSS_BASE}/images/" \
+          if [ -d .output/public/images/v2 ]; then
+            ./ossutil sync .output/public/images/v2/ "${OSS_BASE}/images/v2/" \
               --delete \
               -f \
               --cache-control "public,max-age=2592000"
           fi
 
-      - name: Refresh CDN cache
-        env:
-          CDN_DOMAIN: ${{ secrets.CDN_DOMAIN }}
-          OSS_PREFIX: ${{ secrets.OSS_PREFIX }}
-          INVALIDATE_ALL: ${{ github.event.inputs.invalidate_all || 'false' }}
+      - name: Refresh CDN v2 directory cache
         run: |
-          if [ -z "${CDN_DOMAIN}" ]; then
-            echo "CDN_DOMAIN is empty, skipping CDN refresh"
-            exit 0
-          fi
-
-          PREFIX="${OSS_PREFIX:-company-portal}"
-          PREFIX="${PREFIX#/}"
-          PREFIX="${PREFIX%/}"
-          TARGET="https://${CDN_DOMAIN}/"
-          if [ -n "${PREFIX}" ]; then
-            TARGET="${TARGET}${PREFIX}/"
-          fi
-
+          TARGET="${CDN_URL_V2}/"
           aliyun cdn RefreshObjectCaches \
             --ObjectPath "${TARGET}" \
             --ObjectType Directory || true
 
-          if [ "${INVALIDATE_ALL}" = "true" ]; then
-            aliyun cdn RefreshObjectCaches \
-              --ObjectPath "${TARGET}" \
-              --ObjectType Directory || true
-          fi
-
   deploy-ecs:
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, deploy-oss]
     permissions:
       contents: read
 
@@ -259,19 +213,7 @@ jobs:
 
             if printf '%s' "${raw_key}" | grep -Eq '^/|^[A-Za-z]:\\'; then
               echo "ECS_SSH_PRIVATE_KEY looks like a filesystem path, not a private key." >&2
-              echo "Store the full private key content in the GitHub secret, not a local file path." >&2
               raw_key=""
-            fi
-
-            if [ -n "${raw_key}" ]; then
-              echo "::group::Debug key format"
-              echo "Key length: ${#raw_key}"
-              echo "First 30 chars: $(printf '%s' "${raw_key}" | head -c 30)"
-              echo "Last 30 chars: $(printf '%s' "${raw_key}" | tail -c 30)"
-              echo "Contains backslash-n: $(printf '%s' "${raw_key}" | grep -c '\\\\n' || true)"
-              echo "Contains real newlines: $(printf '%s' "${raw_key}" | grep -c $'\n' || true)"
-              echo "Starts with BEGIN: $(printf '%s' "${raw_key}" | head -c 5)"
-              echo "::endgroup::"
             fi
 
             if [ -n "${raw_key}" ]; then
@@ -287,27 +229,16 @@ jobs:
 
               if [ -f ~/.ssh/id_ed25519 ]; then
                 printf '\n' >> ~/.ssh/id_ed25519
+                chmod 600 ~/.ssh/id_ed25519
               fi
-
-              chmod 600 ~/.ssh/id_ed25519
             fi
 
             if [ -f ~/.ssh/id_ed25519 ] && ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null 2>&1; then
               echo "ECS_AUTH_MODE=key" >> "$GITHUB_ENV"
               exit 0
             fi
-
-            if [ -f ~/.ssh/id_ed25519 ]; then
-              echo "::group::ssh-keygen error details"
-              ssh-keygen -y -f ~/.ssh/id_ed25519 2>&1 || true
-              echo "First line: $(head -1 ~/.ssh/id_ed25519)"
-              echo "Last line: $(tail -1 ~/.ssh/id_ed25519)"
-              echo "Line count: $(wc -l < ~/.ssh/id_ed25519)"
-              echo "::endgroup::"
-            fi
             rm -f ~/.ssh/id_ed25519
-
-            echo "ECS_SSH_PRIVATE_KEY is present but could not be parsed by ssh-keygen" >&2
+            echo "ECS_SSH_PRIVATE_KEY could not be parsed by ssh-keygen" >&2
           fi
 
           if [ -n "${deploy_password}" ]; then
@@ -318,11 +249,14 @@ jobs:
             exit 0
           fi
 
-          echo "Either ECS_SSH_PRIVATE_KEY or ECS_DEPLOY_PASSWORD/ECS_PASSWORD must be configured"
+          echo "Either ECS_SSH_PRIVATE_KEY or ECS_DEPLOY_PASSWORD/ECS_PASSWORD must be configured" >&2
           exit 1
 
       - name: Package release
-        run: tar -C .output/public -czf site-output.tgz .
+        run: |
+          RELEASE_ID="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA:0:8}"
+          echo "RELEASE_ID=${RELEASE_ID}" >> "$GITHUB_ENV"
+          tar -C .output/public -czf site-output.tgz .
 
       - name: Upload release package
         env:
@@ -337,26 +271,24 @@ jobs:
           if [ "${ECS_AUTH_MODE}" = "password" ]; then
             SSHPASS="${DEPLOY_PASSWORD}" sshpass -e scp -P "${PORT}" -o StrictHostKeyChecking=no \
               site-output.tgz \
-              "${ECS_DEPLOY_USER}@${ECS_HOST}:/tmp/site-output-${GITHUB_SHA}.tgz"
+              "${ECS_DEPLOY_USER}@${ECS_HOST}:/tmp/site-output-${RELEASE_ID}.tgz"
           else
             scp -P "${PORT}" -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no \
               site-output.tgz \
-              "${ECS_DEPLOY_USER}@${ECS_HOST}:/tmp/site-output-${GITHUB_SHA}.tgz"
+              "${ECS_DEPLOY_USER}@${ECS_HOST}:/tmp/site-output-${RELEASE_ID}.tgz"
           fi
 
-      - name: Activate release on ECS
+      - name: Atomic symlink activation on ECS
         env:
           ECS_HOST: ${{ secrets.ECS_HOST }}
           ECS_DEPLOY_USER: ${{ secrets.ECS_DEPLOY_USER }}
           ECS_DEPLOY_PASSWORD: ${{ secrets.ECS_DEPLOY_PASSWORD }}
           ECS_PASSWORD: ${{ secrets.ECS_PASSWORD }}
           ECS_SSH_PORT: ${{ secrets.ECS_SSH_PORT }}
-          ECS_SITE_ROOT: ${{ secrets.ECS_SITE_ROOT }}
           ECS_NGINX_SERVICE: ${{ secrets.ECS_NGINX_SERVICE }}
         run: |
           set -euo pipefail
           PORT="${ECS_SSH_PORT:-22}"
-          SITE_ROOT="${ECS_SITE_ROOT:-/var/www/company-portal}"
           NGINX_SERVICE="${ECS_NGINX_SERVICE:-nginx}"
           DEPLOY_PASSWORD="${ECS_DEPLOY_PASSWORD:-${ECS_PASSWORD:-}}"
 
@@ -369,30 +301,34 @@ jobs:
 
           "${SSH_CMD[@]}" \
             "${ECS_DEPLOY_USER}@${ECS_HOST}" \
-            "SITE_ROOT='${SITE_ROOT}' RELEASE_ID='${GITHUB_SHA}' NGINX_SERVICE='${NGINX_SERVICE}' bash -s" <<'REMOTE'
-          deploy_dir="/tmp/company-portal-${RELEASE_ID}"
-          archive="/tmp/site-output-${RELEASE_ID}.tgz"
+            "RELEASE_ID='${RELEASE_ID}' NGINX_SERVICE='${NGINX_SERVICE}' bash -s" <<'REMOTE'
+          set -euo pipefail
+          RELEASES_DIR="/var/www/company-portal-releases"
+          CURRENT_LINK="/var/www/company-portal-current"
+          RELEASE_PATH="${RELEASES_DIR}/${RELEASE_ID}"
+          ARCHIVE="/tmp/site-output-${RELEASE_ID}.tgz"
 
-          sudo rm -rf "${deploy_dir}"
-          sudo mkdir -p "${deploy_dir}"
-          sudo tar -xzf "${archive}" -C "${deploy_dir}"
-
-          sudo mkdir -p "${SITE_ROOT}"
-          sudo find "${SITE_ROOT}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          sudo cp -a "${deploy_dir}/." "${SITE_ROOT}/"
+          sudo mkdir -p "${RELEASES_DIR}"
+          sudo rm -rf "${RELEASE_PATH}"
+          sudo mkdir -p "${RELEASE_PATH}"
+          sudo tar -xzf "${ARCHIVE}" -C "${RELEASE_PATH}"
 
           if id www-data >/dev/null 2>&1; then
-            sudo chown -R www-data:www-data "${SITE_ROOT}"
+            sudo chown -R www-data:www-data "${RELEASE_PATH}"
           fi
+          sudo find "${RELEASE_PATH}" -type d -exec chmod 755 {} \;
+          sudo find "${RELEASE_PATH}" -type f -exec chmod 644 {} \;
 
-          sudo find "${SITE_ROOT}" -type d -exec chmod 755 {} \;
-          sudo find "${SITE_ROOT}" -type f -exec chmod 644 {} \;
+          # Atomic symlink switch (zero downtime)
+          sudo ln -sfn "${RELEASE_PATH}" "${CURRENT_LINK}"
+
+          # Retain latest 5 releases (preserving any legacy-* rollback backup untouched)
+          sudo bash -c "cd '${RELEASES_DIR}' && ls -1dt 20* 2>/dev/null | tail -n +6 | xargs -r rm -rf"
 
           if command -v nginx >/dev/null 2>&1; then
             sudo nginx -t
             sudo systemctl reload "${NGINX_SERVICE}" || sudo nginx -s reload
           fi
 
-          rm -rf "${deploy_dir}"
-          rm -f "${archive}"
+          rm -f "${ARCHIVE}"
           REMOTE

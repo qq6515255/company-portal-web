@@ -1,246 +1,550 @@
 <template>
-  <div v-if="product" class="min-h-screen bg-[#FAFAFA] font-sans text-[#064E3B]">
-    <!-- Breadcrumb -->
-    <div class="bg-white border-b border-gray-100">
-      <div class="container-base py-4">
-        <nav class="flex items-center gap-2 text-sm text-[#064E3B]/60">
-          <NuxtLink to="/" class="hover:text-[#10B981] transition-colors">首页</NuxtLink>
-          <span class="i-carbon-chevron-right text-xs"></span>
-          <NuxtLink to="/products" class="hover:text-[#10B981] transition-colors">产品中心</NuxtLink>
-          <span class="i-carbon-chevron-right text-xs"></span>
-          <span class="text-[#064E3B] font-medium">{{ product.name }}</span>
+  <div v-if="product">
+    <section class="shuntai-section-tight">
+      <div class="shuntai-container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <NuxtLink to="/">首页</NuxtLink>
+          <span>/</span>
+          <NuxtLink to="/products">产品中心</NuxtLink>
+          <span>/</span>
+          <NuxtLink :to="{ path: '/products', query: { category: product.category } }">
+            {{ product.category }}
+          </NuxtLink>
+          <span>/</span>
+          <span class="text-ink-primary font-600">{{ product.name }}</span>
         </nav>
-      </div>
-    </div>
 
-    <!-- Product Hero -->
-    <section class="bg-white py-16 md:py-24">
-      <div class="container-base">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          <!-- Product Image -->
-          <div class="relative group">
-            <div class="absolute -inset-4 bg-[#ECFDF5] rounded-lg transform -rotate-1 group-hover:rotate-0 transition-transform duration-500"></div>
-            <div class="relative bg-[#064E3B] rounded-lg overflow-hidden shadow-xl border border-[#10B981]/20 aspect-[4/3] flex items-center justify-center">
-              <img
-                :src="product.image"
-                :alt="product.name"
-                class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
-                @error="handleImageError"
-              />
-              <div v-if="imageError" class="absolute inset-0 flex items-center justify-center">
-                <span class="i-carbon-package text-8xl text-[#10B981]/30"></span>
-              </div>
-              <div class="absolute top-4 left-4">
-                <span class="bg-[#10B981] text-white text-xs px-3 py-1.5 rounded-sm font-heading uppercase tracking-wider">
-                  {{ product.category }}
-                </span>
-              </div>
-            </div>
+        <!-- Primary Detail Split -->
+        <div class="detail-grid">
+          <div class="detail-media-wrap st-img-frame">
+            <img
+              :src="product.image"
+              :alt="`${product.name}（${product.material}）产品实拍`"
+              :width="product.width"
+              :height="product.height"
+              loading="eager"
+              class="w-full h-full object-cover block"
+            >
+            <span class="detail-cat-badge">{{ product.category }}</span>
+            <span class="detail-mat-badge mono-num">{{ product.materialBadge }}</span>
           </div>
 
-          <!-- Product Info -->
           <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 mb-4 bg-[#ECFDF5] text-[#059669] font-medium text-sm rounded-sm">
-              <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
-              {{ product.category }}
-            </div>
-
-            <h1 class="text-4xl md:text-5xl font-heading font-bold text-[#064E3B] mb-6 tracking-tight">
-              {{ product.name }}
-            </h1>
-
-            <p class="text-[#064E3B]/70 text-lg leading-relaxed mb-8">
-              {{ product.detailDesc }}
-            </p>
-
-            <div class="flex flex-wrap gap-3 mb-8">
-              <span class="px-4 py-2 bg-[#ECFDF5] text-[#064E3B] text-sm font-medium rounded-sm border border-[#10B981]/20">
-                {{ product.spec }}
+            <div class="detail-meta-row">
+              <span class="detail-cat-pill">{{ product.category }}</span>
+              <span class="mono-num text-12px text-ink-muted">
+                材质：{{ product.materialBadge }}
               </span>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-4">
-              <NuxtLink
-                to="/contact"
-                class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#F97316] text-white font-heading font-semibold tracking-wider text-base uppercase rounded-sm hover:bg-[#ea580c] transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
-              >
-                <span class="i-carbon-phone text-lg"></span>
-                获取报价
-              </NuxtLink>
+            <h1 class="detail-title">{{ product.name }}（{{ product.material }}）</h1>
+            <p class="detail-lead">{{ product.detailDesc }}</p>
 
-              <NuxtLink
-                to="/products"
-                class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-[#064E3B] font-heading font-semibold tracking-wider text-base uppercase rounded-sm border-2 border-[#064E3B] hover:bg-[#064E3B] hover:text-white transition-all duration-300"
-              >
-                <span class="i-carbon-arrow-left text-lg"></span>
-                返回产品列表
-              </NuxtLink>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features & Applications -->
-    <section class="py-16 md:py-24 bg-[#FAFAFA]">
-      <div class="container-base">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <!-- Features -->
-          <div class="bg-white rounded-lg p-8 md:p-10 shadow-sm border border-gray-100">
-            <div class="flex items-center gap-3 mb-8">
-              <div class="w-12 h-12 bg-[#ECFDF5] rounded-lg flex items-center justify-center">
-                <span class="i-carbon-checkmark-filled text-2xl text-[#10B981]"></span>
+            <!-- 2x2 Core Spec Tiles -->
+            <div class="spec-tiles-2x2">
+              <div class="spec-tile">
+                <div class="spec-tile-label">核心规格参数</div>
+                <div class="spec-tile-val mono-num">{{ product.spec }}</div>
               </div>
-              <h2 class="text-2xl font-heading font-bold text-[#064E3B]">产品特点</h2>
-            </div>
-
-            <ul class="space-y-4">
-              <li
-                v-for="feature in product.features"
-                :key="feature"
-                class="flex items-start gap-3"
-              >
-                <span class="i-carbon-checkmark text-lg text-[#10B981] mt-0.5 shrink-0"></span>
-                <span class="text-[#064E3B]/80">{{ feature }}</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Applications -->
-          <div class="bg-white rounded-lg p-8 md:p-10 shadow-sm border border-gray-100">
-            <div class="flex items-center gap-3 mb-8">
-              <div class="w-12 h-12 bg-[#F97316]/10 rounded-lg flex items-center justify-center">
-                <span class="i-carbon-application text-2xl text-[#F97316]"></span>
+              <div class="spec-tile">
+                <div class="spec-tile-label">常规交付形态</div>
+                <div class="spec-tile-val">{{ product.form }}</div>
               </div>
-              <h2 class="text-2xl font-heading font-bold text-[#064E3B]">应用场景</h2>
+              <div class="spec-tile">
+                <div class="spec-tile-label">支持定制项</div>
+                <div class="spec-tile-val spec-tile-val--sm">{{ product.custom }}</div>
+              </div>
+              <div class="spec-tile">
+                <div class="spec-tile-label">起订与打样说明</div>
+                <div class="spec-tile-val spec-tile-val--sm">{{ product.moq }}</div>
+              </div>
             </div>
 
-            <ul class="space-y-4">
-              <li
-                v-for="app in product.applications"
-                :key="app"
-                class="flex items-start gap-3"
-              >
-                <span class="i-carbon-dot-mark text-lg text-[#F97316] mt-0.5 shrink-0"></span>
-                <span class="text-[#064E3B]/80">{{ app }}</span>
-              </li>
+            <h2 class="sub-label">核心产品优势</h2>
+            <ul class="feature-list">
+              <li v-for="feat in product.features" :key="feat">{{ feat }}</li>
             </ul>
+
+            <h2 class="sub-label">典型应用行业</h2>
+            <div class="app-tags">
+              <span v-for="app in product.applications" :key="app" class="app-tag">{{ app }}</span>
+            </div>
+
+            <div class="detail-ctas">
+              <button
+                type="button"
+                class="st-btn st-btn-signal st-btn-lg"
+                @click="scrollToSampleForm"
+              >
+                预约打样 / 获取报价
+              </button>
+              <button
+                type="button"
+                class="st-btn st-btn-brand st-btn-lg"
+                @click="openWecomModal"
+              >
+                企微直聊
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Related Products -->
-    <section class="py-16 md:py-24 bg-white">
-      <div class="container-base">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl md:text-4xl font-heading font-bold text-[#064E3B] mb-4">
-            同类产品推荐
-          </h2>
-          <p class="text-[#064E3B]/60">更多{{ product.category }}，满足您的不同需求</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          <NuxtLink
-            v-for="related in relatedProducts"
-            :key="related.id"
-            :to="`/products/${related.id}`"
-            class="group bg-[#FAFAFA] rounded-lg overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border border-gray-100"
-          >
-            <div class="bg-[#ECFDF5] w-full h-48 flex items-center justify-center">
-              <span class="i-carbon-package text-5xl text-[#10B981]/40 group-hover:text-[#10B981] group-hover:scale-110 transition-all duration-500"></span>
+        <!-- 4-Column Custom Capability Band -->
+        <section class="custom-band">
+          <h2 class="custom-band-title">顺泰源头厂定制能力说明</h2>
+          <div class="custom-4-grid">
+            <div class="custom-item">
+              <h3>尺寸与厚度定制</h3>
+              <p>按客户实装图纸精准分切、冲压模切与粘合成型，匹配异形工件定位需求。</p>
             </div>
-            <div class="p-6">
-              <span class="text-xs text-[#059669] font-medium uppercase tracking-wider">{{ related.category }}</span>
-              <h3 class="text-xl font-heading font-bold text-[#064E3B] mt-2 mb-3 group-hover:text-[#10B981] transition-colors">
-                {{ related.name }}
-              </h3>
-              <p class="text-[#064E3B]/60 text-sm line-clamp-2">{{ related.desc }}</p>
+            <div class="custom-item">
+              <h3>防静电 / 耐温配方</h3>
+              <p>提供电子厂 ESD 防静电、冷链耐低温及烘烤耐高温专项工业配方。</p>
             </div>
-          </NuxtLink>
-        </div>
+            <div class="custom-item">
+              <h3>品牌印刷定制</h3>
+              <p>胶带、打包带及复合/自立/防静电袋均支持印制企业 Logo 与警示标识。</p>
+            </div>
+            <div class="custom-item">
+              <h3>先寄样再量产</h3>
+              <p>支持先寄标准样片或按图切样测试装机防护与剥离力，确认后再排产。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Related Real Product Cards (3 items) -->
+        <section class="related-section">
+          <div class="related-head">
+            <h2>同类与高频搭配产品推荐</h2>
+            <NuxtLink to="/products" class="related-all-link">
+              查看全部 15 款 →
+            </NuxtLink>
+          </div>
+          <div class="product-grid">
+            <ProductCard
+              v-for="item in relatedProducts"
+              :key="item.id"
+              :product="item"
+            />
+          </div>
+        </section>
+
+        <!-- Embedded Sample Inquiry Form -->
+        <section class="embedded-inquiry-section">
+          <div class="embedded-inquiry-split">
+            <div>
+              <div class="embedded-kicker mono-num">SAMPLE &amp; QUOTATION</div>
+              <h2 class="embedded-title">
+                针对「{{ product.name }}」预约免费打样或核算源头厂价
+              </h2>
+              <p class="embedded-desc">
+                下方表单已自动为您带入当前产品（{{ productOptionLabel }}）。请补充所需尺寸、厚度与预估数量，{{ RESPONSE_PROMISE }}。
+              </p>
+
+              <WeComQrCard
+                variant="default"
+                badge-text="快速通道 · 企微直连"
+                title="发图纸 / 尺寸照片给业务"
+                description="工作日 30 分钟内核价并安排寄样。"
+                :show-form-link="false"
+              />
+            </div>
+
+            <InquiryForm
+              :initial-product="productOptionLabel"
+              context-id="product-detail"
+              anchor-id="sample-form"
+            />
+          </div>
+        </section>
       </div>
     </section>
-
-    <!-- CTA -->
-    <section class="py-20 bg-[#F97316] relative overflow-hidden">
-      <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
-      <div class="container-base text-center relative z-10">
-        <h2 class="text-3xl md:text-4xl font-heading font-bold mb-6 text-white tracking-tight">
-          需要{{ product.name }}的定制方案？
-        </h2>
-        <p class="text-white/90 mb-10 text-lg max-w-2xl mx-auto">
-          我们提供从选型到生产的一站式服务，根据您的具体需求定制规格、尺寸和数量。
-        </p>
-        <NuxtLink
-          to="/contact"
-          class="inline-flex items-center gap-2 bg-white text-[#F97316] px-10 py-4 rounded-sm font-heading font-bold text-lg uppercase tracking-wider hover:bg-gray-50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
-        >
-          <span class="i-carbon-phone text-xl"></span>
-          立即咨询
-        </NuxtLink>
-      </div>
-    </section>
-  </div>
-
-  <!-- 404 -->
-  <div v-else class="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
-    <div class="text-center">
-      <span class="i-carbon-warning-alt text-6xl text-[#064E3B]/20 mb-6 block"></span>
-      <h1 class="text-4xl font-heading font-bold text-[#064E3B] mb-4">产品未找到</h1>
-      <p class="text-[#064E3B]/60 mb-8">该产品不存在或已被下架</p>
-      <NuxtLink
-        to="/products"
-        class="inline-flex items-center gap-2 px-8 py-3 bg-[#064E3B] text-white font-heading font-semibold rounded-sm hover:bg-[#059669] transition-colors"
-      >
-        <span class="i-carbon-arrow-left"></span>
-        返回产品列表
-      </NuxtLink>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { createError, useRoute, useRuntimeConfig } from '#imports'
+import {
+  formatProductOptionLabel,
+  getProductById,
+  getRelatedProducts
+} from '~/composables/useProducts'
+import { useSeoPage } from '~/composables/useSeoPage'
+import { useWecomModal } from '~/composables/useWecomModal'
+import { RESPONSE_PROMISE } from '~/utils/contactInfo'
+
 const route = useRoute()
-const productId = route.params.id as string
-const products = useProducts()
+const config = useRuntimeConfig()
+const { openWecomModal } = useWecomModal()
 
-const product = computed(() => products.value.find(item => item.id === productId))
+const slug = computed(() => String(route.params.id || ''))
+const product = getProductById(slug.value, config.app.cdnURL)
 
-const relatedProducts = computed(() => {
-  if (!product.value) return []
-  return products.value
-    .filter(p => p.category === product.value!.category && p.id !== product.value!.id)
-    .slice(0, 3)
-})
-
-const imageError = ref(false)
-const handleImageError = () => {
-  imageError.value = true
+if (!product) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: '未找到对应的产品页面'
+  })
 }
 
-// SEO
-useHead(() => {
-  if (!product.value) return {}
-  return {
-    title: `${product.value.name} - ${product.value.category} - 珠海市顺泰包装材料有限公司`,
-    meta: [
-      { name: 'description', content: product.value.desc },
-      { property: 'og:title', content: `${product.value.name} - 珠海市顺泰包装材料有限公司` },
-      { property: 'og:description', content: product.value.desc },
-      { property: 'og:type', content: 'product' }
-    ]
-  }
+const productOptionLabel = computed(() => formatProductOptionLabel(product))
+
+const relatedProducts = computed(() =>
+  getRelatedProducts(product.id, 3, config.app.cdnURL)
+)
+
+useSeoPage({
+  title: `${product.name}（${product.material}）_规格参数与厂家报价 | 顺泰包装`,
+  description: `${product.name}（${product.materialBadge}），${product.spec}。${product.desc} 珠海顺泰包装源头工厂直供，支持免费打样与来图定制。`,
+  path: `/products/${product.id}`,
+  ogImage: product.image
 })
+
+const scrollToSampleForm = () => {
+  const el = document.getElementById('sample-form')
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
 </script>
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
-
-.font-heading {
-  font-family: 'Lexend', sans-serif;
+<style scoped>
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 22px;
 }
-.font-sans {
-  font-family: 'Source Sans 3', sans-serif;
+
+.breadcrumb a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px;
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+.detail-media-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+}
+
+.detail-cat-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background-color: rgba(17, 24, 28, 0.84);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: var(--radius-xs);
+}
+
+.detail-mat-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background-color: #FFFFFF;
+  color: var(--brand-primary);
+  border: 1px solid var(--border-hairline);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+}
+
+.detail-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.detail-cat-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-primary);
+  background-color: var(--brand-tint);
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+}
+
+.detail-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.25;
+  margin: 0 0 12px;
+}
+
+@media (max-width: 767px) {
+  .detail-title {
+    font-size: 24px;
+  }
+}
+
+.detail-lead {
+  font-size: 15px;
+  color: var(--ink-secondary);
+  line-height: 1.72;
+  margin: 0 0 18px;
+}
+
+.spec-tiles-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 479px) {
+  .spec-tiles-2x2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.spec-tile {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.spec-tile-label {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.spec-tile-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.spec-tile-val--sm {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sub-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 10px;
+}
+
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+
+.feature-list li::before {
+  content: '✓';
+  color: var(--brand-primary);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.app-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.app-tag {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 10px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--ink-primary);
+}
+
+.detail-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.custom-band {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-top: 44px;
+}
+
+.custom-band-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 16px;
+}
+
+.custom-4-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1023px) {
+  .custom-4-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .custom-4-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.custom-item {
+  padding: 14px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.custom-item h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 6px;
+}
+
+.custom-item p {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.related-section {
+  margin-top: 48px;
+}
+
+.related-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.related-head h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.related-all-link {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.related-all-link:hover {
+  color: var(--accent-signal);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 1023px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.embedded-inquiry-section {
+  margin-top: 56px;
+  padding-top: 48px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.embedded-inquiry-split {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .embedded-inquiry-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.embedded-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-signal);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.embedded-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.3;
+  margin: 0 0 10px;
+}
+
+.embedded-desc {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  line-height: 1.68;
+  margin: 0 0 20px;
 }
 </style>
