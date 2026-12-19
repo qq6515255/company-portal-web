@@ -180,12 +180,14 @@ const relatedProducts = computed<Product[]>(() =>
 
 @media (max-width: 1023px) {
   .article-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 }
 
 .article-prose {
+  min-width: 0;
+  max-width: 100%;
   background-color: #FFFFFF;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
@@ -319,7 +321,9 @@ const relatedProducts = computed<Product[]>(() =>
 }
 
 .prose-body :deep(.spec-table-wrap) {
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 18px 0 22px;
 }
 
