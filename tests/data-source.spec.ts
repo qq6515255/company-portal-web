@@ -20,6 +20,8 @@ import {
   useNews
 } from '~/composables/useNews'
 import {
+  AMAP_NAV_URL,
+  BAIDU_MAP_NAV_URL,
   BAIDU_SITE_VERIFICATION,
   BRAND_EN,
   BUSINESS_HOURS,
@@ -145,6 +147,9 @@ describe('Single Source of Truth & Asset Integrity (F1)', () => {
     expect(ICP_NUMBER).toBe('粤ICP备2026038180号-1')
     expect(BAIDU_SITE_VERIFICATION).toBe('codeva-OciJm5N9YH')
     expect(COMPANY_ADDRESS).toContain('创业北路20号厂房（三期）')
+    expect(AMAP_NAV_URL).toContain(`position=${COMPANY_COORDS.lng},${COMPANY_COORDS.lat}`)
+    expect(BAIDU_MAP_NAV_URL).toContain(`location=${COMPANY_COORDS.lat},${COMPANY_COORDS.lng}`)
+    expect(BAIDU_MAP_NAV_URL).toContain('&coord_type=gcj02')
 
     // Typo fixed: 更换厂房 (never 更换产房)
     const timelineText = companyMilestones.map(m => `${m.year} ${m.title} ${m.description}`).join(' ')

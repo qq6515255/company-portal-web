@@ -10,11 +10,7 @@
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
-    "verify:build": "node scripts/verify-static-build.mjs",
-    "deploy": "bash scripts/deploy/oss-cdn.sh",
-    "deploy:oss-cdn": "bash scripts/deploy/oss-cdn.sh",
-    "deploy:ecs": "bash scripts/deploy/ecs.sh",
-    "deploy:build": "nuxt generate"
+    "verify:build": "node scripts/verify-static-build.mjs"
   },
   "dependencies": {
     "@iconify-json/carbon": "^1.2.21",

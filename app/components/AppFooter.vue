@@ -97,7 +97,7 @@ import {
   SERVICE_REGION
 } from '~/utils/contactInfo'
 
-const currentYear = 2026
+const currentYear = new Date().getFullYear()
 
 const footerCategories = [
   { category: '缓冲材料', label: '缓冲材料（珍珠棉 / 泡沫棉 / EVA）' },

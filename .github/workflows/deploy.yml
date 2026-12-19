@@ -11,15 +11,10 @@ on:
         required: false
         default: master
         type: string
-      invalidate_all:
-        description: Refresh the full CDN directory after deploy
-        required: false
-        default: false
-        type: boolean
 
 concurrency:
   group: production-deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   OSS_PREFIX_V2: company-portal-v2
@@ -158,12 +153,18 @@ jobs:
           ./ossutil sync .output/public/ "${OSS_BASE}/" \
             --delete \
             -f \
+            --exclude "_nuxt/*" \
+            --exclude "images/v2/*" \
+            --exclude "*.gz" \
+            --exclude "*.br" \
             --cache-control "no-cache"
 
           if [ -d .output/public/_nuxt ]; then
             ./ossutil sync .output/public/_nuxt/ "${OSS_BASE}/_nuxt/" \
               --delete \
               -f \
+              --exclude "*.gz" \
+              --exclude "*.br" \
               --cache-control "public,max-age=31536000,immutable"
           fi
 
@@ -171,6 +172,8 @@ jobs:
             ./ossutil sync .output/public/images/v2/ "${OSS_BASE}/images/v2/" \
               --delete \
               -f \
+              --exclude "*.gz" \
+              --exclude "*.br" \
               --cache-control "public,max-age=2592000"
           fi
 

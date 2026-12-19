@@ -46,36 +46,38 @@
       </div>
 
       <!-- Lightbox Modal for Enlarged QR -->
-      <div
-        v-if="lightboxOpen"
-        class="wecom-lightbox"
-        role="dialog"
-        aria-modal="true"
-        aria-label="放大查看企业微信二维码"
-        @click.self="lightboxOpen = false"
-      >
-        <div class="wecom-lightbox-box">
-          <button
-            type="button"
-            class="wecom-lightbox-close"
-            aria-label="关闭放大预览"
-            @click="lightboxOpen = false"
-          >
-            ×
-          </button>
-          <p class="wecom-lightbox-title">微信扫码或长按识别 · 直连顺泰包装业务</p>
-          <div class="wecom-lightbox-frame">
-            <img
-              :src="resolvedQrUrl"
-              alt="顺泰包装企业微信联系我高清二维码"
-              width="600"
-              height="600"
-              class="w-full h-full object-contain block"
+      <Teleport to="body">
+        <div
+          v-if="lightboxOpen"
+          class="wecom-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="放大查看企业微信二维码"
+          @click.self="lightboxOpen = false"
+        >
+          <div class="wecom-lightbox-box">
+            <button
+              type="button"
+              class="wecom-lightbox-close"
+              aria-label="关闭放大预览"
+              @click="lightboxOpen = false"
             >
+              ×
+            </button>
+            <p class="wecom-lightbox-title">微信扫码或长按识别 · 直连顺泰包装业务</p>
+            <div class="wecom-lightbox-frame">
+              <img
+                :src="resolvedQrUrl"
+                alt="顺泰包装企业微信联系我高清二维码"
+                width="600"
+                height="600"
+                class="w-full h-full object-contain block"
+              >
+            </div>
+            <p class="wecom-lightbox-sub">{{ RESPONSE_PROMISE }} · 座机 {{ COMPANY_PHONE }}</p>
           </div>
-          <p class="wecom-lightbox-sub">{{ RESPONSE_PROMISE }} · 座机 {{ COMPANY_PHONE }}</p>
         </div>
-      </div>
+      </Teleport>
     </template>
 
     <!-- Empty Config State: Authentic Industrial Channel Card (NEVER renders fake QR code) -->
@@ -120,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRuntimeConfig } from '#imports'
 import {
   BUSINESS_HOURS,
@@ -150,6 +152,27 @@ const props = withDefaults(defineProps<{
 
 const config = useRuntimeConfig()
 const lightboxOpen = ref(false)
+
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && lightboxOpen.value) {
+    lightboxOpen.value = false
+  }
+}
+
+watch(lightboxOpen, (open) => {
+  if (typeof window === 'undefined') return
+  if (open) {
+    window.addEventListener('keydown', onKeydown)
+  } else {
+    window.removeEventListener('keydown', onKeydown)
+  }
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', onKeydown)
+  }
+})
 
 const resolvedQrUrl = computed(() => {
   const raw = (props.qrUrl !== undefined ? props.qrUrl : config.public.wecomQrUrl || '').trim()
