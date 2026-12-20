@@ -97,9 +97,9 @@ describe('Deployment & SEO Configuration Guards (BLK-01, SF-01, SF-02, NIT-01/02
 
     // Direct build -> deploy-ecs pipeline with atomic symlink switch & legacy-* retention guard
     expect(deployYml).toMatch(/deploy-ecs:[\s\S]*?needs:\s*build\b/)
-    expect(deployYml).toContain('NUXT_PUBLIC_AMAP_API_KEY: ${{ secrets.NUXT_PUBLIC_AMAP_API_KEY }}')
+    expect(deployYml).toContain('secrets.NUXT_PUBLIC_AMAP_API_KEY || secrets.AMAP_API_KEY')
     expect(deployYml).toContain(
-      'NUXT_PUBLIC_AMAP_SECURITY_JS_CODE: ${{ secrets.NUXT_PUBLIC_AMAP_SECURITY_JS_CODE }}'
+      'secrets.NUXT_PUBLIC_AMAP_SECURITY_JS_CODE || secrets.AMAP_SECURITY_JS_CODE'
     )
     expect(deployYml).toContain('CURRENT_LINK="/var/www/company-portal-current"')
     expect(deployYml).toContain('RELEASES_DIR="/var/www/company-portal-releases"')
