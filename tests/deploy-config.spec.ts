@@ -50,16 +50,19 @@ describe('Deployment & SEO Configuration Guards (BLK-01, SF-01, SF-02, NIT-01/02
     const locationBlocks = extractNginxLocationBlocks(nginxConf)
     const blocksWithAddHeader = locationBlocks.filter(b => /\badd_header\b/.test(b.body))
 
-    expect(blocksWithAddHeader.length).toBeGreaterThanOrEqual(4)
+    expect(blocksWithAddHeader.length).toBeGreaterThanOrEqual(5)
     const headers = blocksWithAddHeader.map(b => b.header)
     expect(headers).toEqual(
       expect.arrayContaining([
         'location ~* \\.html$',
         'location ^~ /_nuxt/',
         'location ^~ /images/v2/',
-        'location = /404.html'
+        'location = /404.html',
+        'location /'
       ])
     )
+    const rootLocation = blocksWithAddHeader.find(b => b.header === 'location /')
+    expect(rootLocation?.body).toContain('add_header Cache-Control "no-cache" always;')
 
     const requiredSecurityHeaders = [
       'add_header X-Frame-Options "SAMEORIGIN" always;',
