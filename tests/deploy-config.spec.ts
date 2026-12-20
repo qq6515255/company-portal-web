@@ -77,7 +77,7 @@ describe('Deployment & SEO Configuration Guards (BLK-01, SF-01, SF-02, NIT-01/02
     }
   })
 
-  it('enforces non-cancelling production concurrency and split OSS cache-control syncs in deploy.yml', () => {
+  it('enforces non-cancelling production concurrency and direct build -> deploy-ecs atomic release in deploy.yml', () => {
     const deployYml = readFileSync(
       resolve(ROOT, '.github/workflows/deploy.yml'),
       'utf-8'
@@ -87,36 +87,20 @@ describe('Deployment & SEO Configuration Guards (BLK-01, SF-01, SF-02, NIT-01/02
     expect(deployYml).toContain('cancel-in-progress: false')
     expect(deployYml).not.toContain('cancel-in-progress: true')
 
-    // No dead workflow_dispatch input
+    // No dead workflow_dispatch input & no blocking deploy-oss job
     expect(deployYml).not.toContain('invalidate_all')
+    expect(deployYml).not.toMatch(/^\s*deploy-oss:/m)
+    expect(deployYml).not.toContain('NUXT_APP_CDN_URL')
 
-    // Split ossutil sync commands with proper exclusions & cache-control
-    const rootSyncMatch = deployYml.match(
-      /\.\/ossutil sync \.output\/public\/ "\$\{OSS_BASE\}\/"[\s\S]*?--cache-control "no-cache"/
-    )
-    expect(rootSyncMatch, 'Missing root ossutil sync block').not.toBeNull()
-    const rootSync = rootSyncMatch![0]
-    expect(rootSync).toContain('--delete')
-    expect(rootSync).toContain('--exclude "_nuxt/*"')
-    expect(rootSync).toContain('--exclude "images/v2/*"')
-    expect(rootSync).toContain('--exclude "*.gz"')
-    expect(rootSync).toContain('--exclude "*.br"')
-
-    const nuxtSyncMatch = deployYml.match(
-      /\.\/ossutil sync \.output\/public\/_nuxt\/ "\$\{OSS_BASE\}\/_nuxt\/"[\s\S]*?--cache-control "public,max-age=31536000,immutable"/
-    )
-    expect(nuxtSyncMatch, 'Missing _nuxt ossutil sync block').not.toBeNull()
-    expect(nuxtSyncMatch![0]).toContain('--delete')
-    expect(nuxtSyncMatch![0]).toContain('--exclude "*.gz"')
-    expect(nuxtSyncMatch![0]).toContain('--exclude "*.br"')
-
-    const imagesSyncMatch = deployYml.match(
-      /\.\/ossutil sync \.output\/public\/images\/v2\/ "\$\{OSS_BASE\}\/images\/v2\/"[\s\S]*?--cache-control "public,max-age=2592000"/
-    )
-    expect(imagesSyncMatch, 'Missing images/v2 ossutil sync block').not.toBeNull()
-    expect(imagesSyncMatch![0]).toContain('--delete')
-    expect(imagesSyncMatch![0]).toContain('--exclude "*.gz"')
-    expect(imagesSyncMatch![0]).toContain('--exclude "*.br"')
+    // Direct build -> deploy-ecs pipeline with atomic symlink switch & legacy-* retention guard
+    expect(deployYml).toMatch(/deploy-ecs:[\s\S]*?needs:\s*build\b/)
+    expect(deployYml).toContain('CURRENT_LINK="/var/www/company-portal-current"')
+    expect(deployYml).toContain('RELEASES_DIR="/var/www/company-portal-releases"')
+    expect(deployYml).toContain('sudo ln -sfn "${RELEASE_PATH}" "${CURRENT_LINK}"')
+    expect(deployYml).toContain("grep -v '^legacy-'")
+    expect(deployYml).toContain('sudo find "${RELEASE_PATH}" -type d -exec chmod 755 {} \\;')
+    expect(deployYml).toContain('sudo find "${RELEASE_PATH}" -type f -exec chmod 644 {} \\;')
+    expect(deployYml).toContain('sudo nginx -t')
   })
 
   it('enforces NIT-01 & NIT-02 hygiene across robots.txt, AppFooter.vue, and package.json', () => {
