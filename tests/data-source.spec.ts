@@ -27,7 +27,16 @@ import {
   BUSINESS_HOURS,
   COMPANY_ADDRESS,
   COMPANY_COORDS,
+  COMPANY_EMAIL,
+  COMPANY_FULL_NAME,
+  COMPANY_INTRO_PARAGRAPHS,
+  COMPANY_NAV_HINT,
+  COMPANY_PHILOSOPHY,
+  COMPANY_PHONE,
+  COMPANY_POSTAL_CODE,
   ICP_NUMBER,
+  QQ_ICON_PATH,
+  QQ_NUMBER,
   RESPONSE_PROMISE,
   SITE_ORIGIN
 } from '~/utils/contactInfo'
@@ -140,16 +149,38 @@ describe('Single Source of Truth & Asset Integrity (F1)', () => {
 
   it('enforces verified contact info, coordinates, factory assets, and typo-free milestones', () => {
     expect(SITE_ORIGIN).toBe('https://suntaizh.cn')
+    expect(COMPANY_FULL_NAME).toBe('珠海市顺泰包装材料有限公司')
     expect(BRAND_EN).toBe('SHUNTAI PACKAGING')
+    expect(COMPANY_PHONE).toBe('0756-8677810')
+    expect(COMPANY_EMAIL).toBe('1322805852@qq.com')
+    expect(QQ_NUMBER).toBe('1322805852')
+    expect(COMPANY_POSTAL_CODE).toBe('519000')
+    expect(COMPANY_NAV_HINT).toContain('珠海市顺泰包装')
+    expect(COMPANY_PHILOSOPHY).toBe('质量第一、客户至上')
     expect(COMPANY_COORDS).toEqual({ lng: 113.282937, lat: 22.096994 })
     expect(BUSINESS_HOURS).toBe('周一至周六 08:30 - 18:00')
     expect(RESPONSE_PROMISE).toBe('工作日 30 分钟内企微/电话响应')
     expect(ICP_NUMBER).toBe('粤ICP备2026038180号-1')
     expect(BAIDU_SITE_VERIFICATION).toBe('codeva-OciJm5N9YH')
-    expect(COMPANY_ADDRESS).toContain('创业北路20号厂房（三期）')
+    expect(COMPANY_ADDRESS).toBe('广东省珠海市金湾区创业北路20号厂房(三期)')
     expect(AMAP_NAV_URL).toContain(`position=${COMPANY_COORDS.lng},${COMPANY_COORDS.lat}`)
     expect(BAIDU_MAP_NAV_URL).toContain(`location=${COMPANY_COORDS.lat},${COMPANY_COORDS.lng}`)
     expect(BAIDU_MAP_NAV_URL).toContain('&coord_type=gcj02')
+
+    // Full legacy company intro & brand assets restored
+    const introText = COMPANY_INTRO_PARAGRAPHS.join(' ')
+    expect(introText).toContain('1996年')
+    expect(introText).toContain('标准化的生产车间')
+    expect(introText).toContain('完善的检测设备')
+    expect(introText).toContain('珍珠棉、泡沫棉')
+    expect(introText).toContain('透明胶、双面胶、海绵胶')
+    expect(introText).toContain('打包带、保护膜')
+    expect(introText).toContain('电子、家具、建材、食品、医药')
+    expect(introText).toContain('质量第一、客户至上')
+    expect(introText).toContain('珠海、中山、江门')
+
+    expect(existsSync(resolve(PUBLIC_ROOT, 'favicon.ico'))).toBe(true)
+    expect(existsSync(resolve(PUBLIC_ROOT, QQ_ICON_PATH.replace(/^\//, '')))).toBe(true)
 
     // Typo fixed: 更换厂房 (never 更换产房)
     const timelineText = companyMilestones.map(m => `${m.year} ${m.title} ${m.description}`).join(' ')

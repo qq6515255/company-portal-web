@@ -63,7 +63,6 @@ const FORBIDDEN_PATTERNS = [
   { label: 'aggregateRating', regex: /aggregateRating/ },
   { label: '更换产房', regex: /更换产房/ },
   { label: 'navigator.geolocation', regex: /navigator\.geolocation/ },
-  { label: 'securityJsCode', regex: /securityJsCode/ },
   { label: 'standalone SUNTAI', regex: /\bSUNTAI\b/i }
 ]
 

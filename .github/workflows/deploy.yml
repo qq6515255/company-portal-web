@@ -47,6 +47,8 @@ jobs:
         env:
           NUXT_PUBLIC_INQUIRY_API_URL: /api/public/website-inquiry
           NUXT_PUBLIC_WECOM_QR_URL: ${{ vars.NUXT_PUBLIC_WECOM_QR_URL }}
+          NUXT_PUBLIC_AMAP_API_KEY: ${{ secrets.NUXT_PUBLIC_AMAP_API_KEY }}
+          NUXT_PUBLIC_AMAP_SECURITY_JS_CODE: ${{ secrets.NUXT_PUBLIC_AMAP_SECURITY_JS_CODE }}
         run: npm run generate
 
       - name: Verify static build gates (AC-01 ~ AC-11)

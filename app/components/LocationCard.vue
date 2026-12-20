@@ -1,47 +1,23 @@
 <template>
   <div id="location" class="map-card">
-    <div class="map-schematic" aria-label="珠海市金湾区顺泰包装厂区位置示意图">
-      <svg viewBox="0 0 520 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" role="img">
-        <defs>
-          <pattern id="st-map-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(15, 61, 62, 0.08)" stroke-width="1" />
-          </pattern>
-        </defs>
-        <rect width="520" height="180" fill="#E6ECEF" />
-        <rect width="520" height="180" fill="url(#st-map-grid)" />
-
-        <!-- Industrial Roads -->
-        <path d="M0 44 L520 76 M0 126 L520 98 M142 0 L176 180 M356 0 L324 180" stroke="#FFFFFF" stroke-width="9" />
-        <path d="M0 126 L520 98" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6 4" />
-        <text x="16" y="34" font-size="10" fill="#667085">机场东路 / 金湾主干道方向</text>
-        <text x="366" y="34" font-size="10" fill="#667085">创业北路</text>
-
-        <!-- Factory Plant Footprint -->
-        <rect x="210" y="64" width="68" height="36" rx="3" fill="#0F3D3E" fill-opacity="0.16" stroke="#0F3D3E" stroke-width="1.5" />
-        <circle cx="244" cy="82" r="7" fill="#D9531E" stroke="#FFFFFF" stroke-width="2.5" />
-
-        <!-- Label Callout -->
-        <text x="288" y="77" font-size="12.5" font-weight="700" fill="#11181C">珠海市顺泰包装材料有限公司</text>
-        <text x="288" y="94" font-size="10.5" fill="#475467">金湾区创业北路20号厂房（三期）</text>
-
-        <!-- Coordinates Stamp -->
-        <text x="14" y="166" font-size="10" font-family="monospace" fill="#475467">
-          COORD: {{ COMPANY_COORDS.lng }}, {{ COMPANY_COORDS.lat }} · 珠海金湾
-        </text>
-      </svg>
+    <div class="map-viewport">
+      <MapEmbed :height="height" :address="COMPANY_ADDRESS" />
     </div>
 
     <div class="map-footer">
-      <div>
-        <div class="map-footer-title">一键唤起外部地图导航直达厂区</div>
-        <div class="map-footer-addr">{{ COMPANY_ADDRESS }}</div>
+      <div class="map-footer-info">
+        <div class="map-footer-title">{{ COMPANY_FULL_NAME }} · {{ COMPANY_NAV_HINT }}</div>
+        <div class="map-footer-addr">
+          {{ COMPANY_ADDRESS }}（邮编 {{ COMPANY_POSTAL_CODE }}）
+        </div>
       </div>
+
       <div class="map-nav-actions">
         <a
           :href="AMAP_NAV_URL"
           target="_blank"
           rel="noopener noreferrer"
-          class="st-btn st-btn-outline st-btn-sm"
+          class="st-btn st-btn-brand st-btn-sm"
         >
           高德地图导航 ↗
         </a>
@@ -53,18 +29,39 @@
         >
           百度地图导航 ↗
         </a>
+        <button
+          type="button"
+          class="st-btn st-btn-outline st-btn-sm"
+          @click="copyToClipboard(COMPANY_ADDRESS, '已复制工厂地址 ✓')"
+        >
+          一键复制地址
+        </button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useToast } from '~/composables/useToast'
 import {
   AMAP_NAV_URL,
   BAIDU_MAP_NAV_URL,
   COMPANY_ADDRESS,
-  COMPANY_COORDS
+  COMPANY_FULL_NAME,
+  COMPANY_NAV_HINT,
+  COMPANY_POSTAL_CODE
 } from '~/utils/contactInfo'
+
+withDefaults(
+  defineProps<{
+    height?: string
+  }>(),
+  {
+    height: '380px'
+  }
+)
+
+const { copyToClipboard } = useToast()
 </script>
 
 <style scoped>
@@ -73,33 +70,39 @@ import {
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   overflow: hidden;
+  box-shadow: var(--shadow-card);
 }
 
-.map-schematic {
-  height: 180px;
-  background-color: #E6ECEF;
+.map-viewport {
   border-bottom: 1px solid var(--border-hairline);
 }
 
 .map-footer {
-  padding: 14px 16px;
+  padding: 16px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
+  background-color: var(--bg-surface);
+}
+
+.map-footer-info {
+  min-width: 0;
 }
 
 .map-footer-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--ink-primary);
+  line-height: 1.4;
 }
 
 .map-footer-addr {
-  font-size: 12px;
-  color: var(--ink-muted);
-  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+  line-height: 1.5;
 }
 
 .map-nav-actions {

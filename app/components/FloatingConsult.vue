@@ -1,5 +1,20 @@
 <template>
   <aside class="float-dock" aria-label="快捷联系工具条">
+    <!-- QQ Consult (Original QQ.svg mark + copy-to-clipboard, zero tencent:// or wpa.qq.com) -->
+    <div class="dock-item" role="button" tabindex="0" @click="copyQq" @keydown.enter="copyQq">
+      <img :src="qqIconSrc" alt="QQ 客服" width="22" height="22" class="dock-qq-icon">
+      <span>QQ 客服</span>
+
+      <div class="dock-pop dock-pop--phone" @click.stop>
+        <div class="dock-pop-label">顺泰在线 QQ 客服</div>
+        <div class="dock-pop-num mono-num">{{ QQ_NUMBER }}</div>
+        <div class="dock-pop-hours">添加 QQ 获取最新产品画册与免费打样</div>
+        <button type="button" class="st-btn st-btn-brand st-btn-sm w-full" @click="copyQq">
+          一键复制 QQ 号
+        </button>
+      </div>
+    </div>
+
     <!-- WeCom Direct -->
     <div class="dock-item" role="button" tabindex="0" @click="openWecomModal" @keydown.enter="openWecomModal">
       <span class="dock-wecom-dot" aria-hidden="true" />
@@ -64,17 +79,32 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useRuntimeConfig } from '#imports'
 import { useToast } from '~/composables/useToast'
 import { useWecomModal } from '~/composables/useWecomModal'
-import { BUSINESS_HOURS, COMPANY_PHONE, COMPANY_PHONE_TEL } from '~/utils/contactInfo'
+import { resolvePublicAssetUrl } from '~/utils/publicAsset'
+import {
+  BUSINESS_HOURS,
+  COMPANY_PHONE,
+  COMPANY_PHONE_TEL,
+  QQ_ICON_PATH,
+  QQ_NUMBER
+} from '~/utils/contactInfo'
 
+const config = useRuntimeConfig()
 const { copyToClipboard } = useToast()
 const { openWecomModal } = useWecomModal()
 const showTop = ref(false)
 
+const qqIconSrc = computed(() => resolvePublicAssetUrl(QQ_ICON_PATH, config.app.cdnURL))
+
 const copyPhone = () => {
   copyToClipboard(COMPANY_PHONE, `已复制座机：${COMPANY_PHONE}`)
+}
+
+const copyQq = () => {
+  copyToClipboard(QQ_NUMBER, `已复制客服 QQ：${QQ_NUMBER}`)
 }
 
 const scrollToTop = () => {
@@ -139,6 +169,12 @@ onUnmounted(() => {
   background-color: var(--brand-tint);
 }
 
+.dock-qq-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
 .dock-item.dock-cta {
   background-color: var(--accent-signal);
   border-color: var(--accent-signal);
@@ -175,7 +211,7 @@ onUnmounted(() => {
 }
 
 .dock-pop--phone {
-  width: 224px;
+  width: 228px;
   background-color: #FFFFFF;
   border: 1px solid var(--border-hairline);
   padding: 16px;

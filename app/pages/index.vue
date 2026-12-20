@@ -7,14 +7,14 @@
           <div>
             <div class="hero-eyebrow mono-num">
               <span class="hero-eyebrow-dot" aria-hidden="true" />
-              始于 {{ FOUNDED_YEAR }} · 广东珠海金湾源头工厂
+              始于 {{ FOUNDED_YEAR }} · {{ COMPANY_FULL_NAME }}
             </div>
             <h1 class="hero-title">
               30 年工业包装源头工厂<br>
               <span>5 大防护体系</span>直供定制
             </h1>
             <p class="hero-sub">
-              {{ COMPANY_FULL_NAME }}专注缓冲、粘接、捆扎、防护与定制制袋研发生产。支持来图来样定制，{{ SERVICE_REGION }}。
+              {{ COMPANY_FULL_NAME }}专业生产珍珠棉、泡沫棉、透明胶、双面胶、海绵胶、打包带、保护膜、制袋等包装材料。从源头把控品质，{{ SERVICE_REGION }}。
             </p>
             <div class="hero-ctas">
               <a href="#home-inquiry" class="st-btn st-btn-signal st-btn-lg">
@@ -23,6 +23,9 @@
               <NuxtLink to="/products" class="st-btn st-btn-ghost-dark st-btn-lg">
                 浏览全部产品
               </NuxtLink>
+              <a href="#location" class="st-btn st-btn-ghost-dark st-btn-lg">
+                参观工厂
+              </a>
             </div>
           </div>
 
@@ -262,7 +265,7 @@
           <div>
             <h2 class="sec-title mb-3.5">立足珠海金湾，稳定直供珠三角 6 大核心行业</h2>
             <p class="text-ink-secondary mb-4 leading-relaxed">
-              成立于 {{ FOUNDED_YEAR }} 年，顺泰包装始终坚持“源头厂直供、规格实标、交付稳定”。从精密电子防静电内衬到重型建材塑钢捆扎，帮助企业跳过中间商环节并降低综合包装成本。
+              {{ COMPANY_FULL_NAME }}成立于 {{ FOUNDED_YEAR }} 年，位于{{ COMPANY_ADDRESS }}，拥有标准化的生产车间和完善的检测设备。秉承“{{ COMPANY_PHILOSOPHY }}”的经营理念，为珠海、中山、江门等珠三角地区企业提供极具性价比的包装解决方案。
             </p>
 
             <div class="industry-grid">
@@ -337,6 +340,72 @@
       </div>
     </section>
 
+    <!-- 5.5 FACTORY LOCATION & FULL CONTACT INFO (#location, restored from 9c19afd) -->
+    <section class="shuntai-section location-band">
+      <div class="shuntai-container">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">珠海金湾源头工厂位置与完整直联方式</h2>
+            <p class="sec-desc">自有生产基地，成熟物流配送体系，欢迎珠三角企业客户预约现场验厂看样与洽谈合作。</p>
+          </div>
+          <NuxtLink to="/contact" class="st-btn st-btn-outline">
+            查看完整联系与打样页 →
+          </NuxtLink>
+        </div>
+
+        <div class="home-location-split">
+          <LocationCard height="360px" />
+
+          <div class="home-contact-card">
+            <div class="home-contact-company">{{ COMPANY_FULL_NAME }}</div>
+            <div class="home-contact-sub">{{ COMPANY_NAV_HINT }}</div>
+
+            <div class="home-contact-list">
+              <div class="home-contact-row">
+                <span class="home-contact-label">工厂地址</span>
+                <span class="home-contact-val">{{ COMPANY_ADDRESS }}（邮编 {{ COMPANY_POSTAL_CODE }}）</span>
+              </div>
+              <div class="home-contact-row">
+                <span class="home-contact-label">服务热线</span>
+                <a :href="`tel:${COMPANY_PHONE_TEL}`" class="home-contact-phone mono-num">{{ COMPANY_PHONE }}</a>
+              </div>
+              <div class="home-contact-row">
+                <span class="home-contact-label">电子邮箱</span>
+                <a :href="`mailto:${COMPANY_EMAIL}`" class="home-contact-val home-contact-link mono-num">{{ COMPANY_EMAIL }}</a>
+              </div>
+              <div class="home-contact-row">
+                <span class="home-contact-label">QQ 客服</span>
+                <div class="home-contact-qq">
+                  <img :src="qqIconSrc" alt="QQ 客服" width="18" height="18" class="block">
+                  <span class="mono-num font-700 text-ink-primary">{{ QQ_NUMBER }}</span>
+                  <button
+                    type="button"
+                    class="st-btn st-btn-outline st-btn-sm home-copy-btn"
+                    @click="copyToClipboard(QQ_NUMBER, `已复制客服 QQ：${QQ_NUMBER}`)"
+                  >
+                    复制 QQ
+                  </button>
+                </div>
+              </div>
+              <div class="home-contact-row">
+                <span class="home-contact-label">营业时间</span>
+                <span class="home-contact-val">{{ BUSINESS_HOURS }}</span>
+              </div>
+            </div>
+
+            <div class="home-contact-actions">
+              <a :href="`tel:${COMPANY_PHONE_TEL}`" class="st-btn st-btn-brand st-btn-sm">
+                一键拨打座机
+              </a>
+              <NuxtLink to="/contact#inquiry" class="st-btn st-btn-signal st-btn-sm">
+                在线获取报价
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 6. DIRECT CONVERSION SECTION (DEEP PINE DUAL-TONE BAND) -->
     <section class="shuntai-section industrial-conversion-bg conversion-band">
       <div class="shuntai-container">
@@ -374,16 +443,23 @@ import { useHead, useRuntimeConfig } from '#imports'
 import { productCategories, useProducts } from '~/composables/useProducts'
 import { useNews } from '~/composables/useNews'
 import { useSeoPage } from '~/composables/useSeoPage'
+import { useToast } from '~/composables/useToast'
 import { resolvePublicAssetUrl } from '~/utils/publicAsset'
 import {
   BRAND_EN,
+  BUSINESS_HOURS,
   COMPANY_ADDRESS,
   COMPANY_COORDS,
   COMPANY_EMAIL,
   COMPANY_FULL_NAME,
+  COMPANY_NAV_HINT,
+  COMPANY_PHILOSOPHY,
   COMPANY_PHONE,
+  COMPANY_PHONE_TEL,
   COMPANY_POSTAL_CODE,
   FOUNDED_YEAR,
+  QQ_ICON_PATH,
+  QQ_NUMBER,
   RESPONSE_PROMISE,
   SERVICE_REGION,
   SITE_ORIGIN
@@ -398,10 +474,15 @@ import {
 const config = useRuntimeConfig()
 const products = useProducts()
 const allNews = useNews()
+const { copyToClipboard } = useToast()
+
+const qqIconSrc = computed(() =>
+  resolvePublicAssetUrl(QQ_ICON_PATH, config.app.cdnURL)
+)
 
 useSeoPage({
-  title: '顺泰包装 | 珠海 30 年工业包装源头工厂 · 珍珠棉/胶带/打包带/防护膜/定制制袋',
-  description: '珠海市顺泰包装材料有限公司始于1996年，专注珍珠棉、泡沫棉、EVA泡棉、工业胶带、PP/PET打包带、缠绕膜、PE保护膜、海绵胶条及复合/防静电袋源头生产直供，立足珠海金湾快速直达珠三角。',
+  title: '珠海市顺泰包装材料有限公司 | 珠海 30 年工业包装源头工厂 · 珍珠棉/胶带/打包带/防护膜/定制制袋',
+  description: '珠海市顺泰包装材料有限公司成立于1996年，位于广东省珠海市金湾区创业北路20号厂房(三期)，专注珍珠棉、泡沫棉、EVA泡棉、透明胶、双面胶、海绵胶、打包带、保护膜、制袋等包装材料生产直供，服务珠海、中山、江门等珠三角地区。',
   path: '/',
   ogImage: HERO_WAREHOUSE_IMAGE
 })
@@ -450,7 +531,7 @@ const localBusinessSchema = {
   foundingDate: String(FOUNDED_YEAR),
   address: {
     '@type': 'PostalAddress',
-    streetAddress: '金湾区创业北路20号厂房（三期）',
+    streetAddress: '金湾区创业北路20号厂房(三期)',
     addressLocality: '珠海市',
     addressRegion: '广东省',
     postalCode: COMPANY_POSTAL_CODE,
@@ -1277,6 +1358,110 @@ useHead({
   color: var(--ink-secondary);
   margin: 0;
   flex: 1;
+}
+
+/* Home Location Band */
+.location-band {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.home-location-split {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .home-location-split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.home-contact-card {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-top: 3px solid var(--brand-primary);
+  border-radius: var(--radius-md);
+  padding: 22px;
+}
+
+.home-contact-company {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.home-contact-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-primary);
+  margin-top: 5px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.home-contact-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.home-contact-row {
+  display: grid;
+  gap: 3px;
+}
+
+.home-contact-label {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.home-contact-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.5;
+}
+
+.home-contact-link {
+  text-decoration: none;
+}
+
+.home-contact-link:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+.home-contact-phone {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.home-contact-qq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-copy-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.home-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-hairline);
 }
 
 /* Bottom Conversion Band */

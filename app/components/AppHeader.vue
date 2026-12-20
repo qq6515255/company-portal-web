@@ -2,15 +2,10 @@
   <header class="site-header">
     <div class="shuntai-container header-inner">
       <NuxtLink to="/" class="brand-lockup" @click="mobileOpen = false">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="square">
-            <path d="M4 8.5L12 4l8 4.5v7L12 20l-8-4.5v-7z" />
-            <path d="M12 12.5V20M12 12.5L20 8.5M12 12.5L4 8.5" />
-          </svg>
-        </div>
-        <div>
-          <div class="brand-text-zh">{{ COMPANY_SHORT_NAME }}</div>
-          <div class="brand-text-en mono-num">{{ BRAND_EN }}</div>
+        <span class="brand-pillar" aria-hidden="true" />
+        <div class="brand-text-wrap">
+          <div class="brand-text-zh">{{ COMPANY_FULL_NAME }}</div>
+          <div class="brand-text-en mono-num">{{ BRAND_EN }} · 始于 {{ FOUNDED_YEAR }}</div>
         </div>
       </NuxtLink>
 
@@ -30,9 +25,9 @@
         <a
           :href="`tel:${COMPANY_PHONE_TEL}`"
           class="header-phone"
-          :title="`${BUSINESS_HOURS} · 点击拨号或复制`"
+          :title="`${BUSINESS_HOURS} · 点击拨号`"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F3D3E" stroke-width="1.8" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F3D3E" stroke-width="1.9" aria-hidden="true">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
           </svg>
           <div>
@@ -41,8 +36,24 @@
           </div>
         </a>
 
-        <NuxtLink to="/contact#inquiry" class="st-btn st-btn-signal st-btn-sm">
-          预约打样 / 获取报价
+        <button
+          type="button"
+          class="header-qq-btn"
+          :title="`点击复制客服 QQ：${QQ_NUMBER}`"
+          @click="copyQq"
+        >
+          <img
+            :src="qqIconSrc"
+            alt="QQ 客服"
+            width="18"
+            height="18"
+            class="header-qq-icon"
+          >
+          <span class="header-qq-label mono-num">QQ {{ QQ_NUMBER }}</span>
+        </button>
+
+        <NuxtLink to="/contact#inquiry" class="st-btn st-btn-signal st-btn-sm header-cta">
+          预约打样 / 报价
         </NuxtLink>
       </div>
 
@@ -90,6 +101,17 @@
           </NuxtLink>
         </nav>
 
+        <div class="mobile-drawer-qq">
+          <button
+            type="button"
+            class="mobile-qq-row"
+            @click="copyQq(); mobileOpen = false"
+          >
+            <img :src="qqIconSrc" alt="QQ 客服" width="20" height="20" class="header-qq-icon">
+            <span class="mono-num">QQ 客服：{{ QQ_NUMBER }}（点击复制）</span>
+          </button>
+        </div>
+
         <div class="mobile-drawer-actions">
           <button
             type="button"
@@ -112,27 +134,40 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { useRoute } from '#imports'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRuntimeConfig } from '#imports'
+import { useToast } from '~/composables/useToast'
 import { useWecomModal } from '~/composables/useWecomModal'
+import { resolvePublicAssetUrl } from '~/utils/publicAsset'
 import {
   BRAND_EN,
   BUSINESS_HOURS,
+  COMPANY_FULL_NAME,
   COMPANY_PHONE,
   COMPANY_PHONE_TEL,
-  COMPANY_SHORT_NAME
+  FOUNDED_YEAR,
+  QQ_ICON_PATH,
+  QQ_NUMBER
 } from '~/utils/contactInfo'
 
 const route = useRoute()
+const config = useRuntimeConfig()
 const mobileOpen = ref(false)
 const { openWecomModal } = useWecomModal()
+const { copyToClipboard } = useToast()
+
+const qqIconSrc = computed(() => resolvePublicAssetUrl(QQ_ICON_PATH, config.app.cdnURL))
+
+const copyQq = () => {
+  copyToClipboard(QQ_NUMBER, `已复制客服 QQ：${QQ_NUMBER}`)
+}
 
 const navItems = [
   { to: '/', label: '首页', mobileLabel: '首页' },
   { to: '/products', label: '产品中心', mobileLabel: '产品中心（15 款核心品）' },
-  { to: '/about', label: '源头工厂', mobileLabel: '源头工厂（始于 1996）' },
+  { to: '/about', label: '源头工厂', mobileLabel: '关于我们 / 源头工厂（始于 1996）' },
   { to: '/news', label: '选型指南', mobileLabel: '包装选型指南' },
-  { to: '/contact', label: '联系打样', mobileLabel: '联系打样 / 工厂导航' }
+  { to: '/contact', label: '联系我们', mobileLabel: '联系我们 / 预约打样与工厂导航' }
 ]
 
 const isNavActive = (target: string) => {
@@ -170,66 +205,59 @@ watch(() => route.fullPath, () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   text-decoration: none;
   color: inherit;
   flex-shrink: 0;
+  min-width: 0;
 }
 
-.brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background-color: var(--brand-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
+.brand-pillar {
+  width: 4px;
+  height: 32px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--accent-signal) 0%, var(--accent-signal) 28%, var(--brand-primary) 28%, var(--brand-primary) 100%);
   flex-shrink: 0;
 }
 
-.brand-mark::after {
-  content: '';
-  position: absolute;
-  right: 4px;
-  top: 4px;
-  width: 6px;
-  height: 6px;
-  background-color: var(--accent-signal);
-  border-radius: 1px;
+.brand-text-wrap {
+  min-width: 0;
 }
 
 .brand-text-zh {
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.15;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
   color: var(--ink-primary);
+  white-space: nowrap;
 }
 
 .brand-text-en {
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--ink-muted);
   line-height: 1.2;
   margin-top: 2px;
+  white-space: nowrap;
 }
 
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .nav-link {
-  padding: 8px 13px;
+  padding: 8px 11px;
   font-size: 14px;
   font-weight: 500;
   color: var(--ink-secondary);
@@ -253,8 +281,8 @@ watch(() => route.fullPath, () => {
 .nav-link.is-active::after {
   content: '';
   position: absolute;
-  left: 13px;
-  right: 13px;
+  left: 11px;
+  right: 11px;
   bottom: -18px;
   height: 2px;
   background-color: var(--accent-signal);
@@ -263,18 +291,19 @@ watch(() => route.fullPath, () => {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .header-phone {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   text-decoration: none;
   color: var(--ink-primary);
-  padding: 6px 10px;
+  padding: 5px 8px;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
   transition: background-color 160ms var(--ease-industrial);
 }
 
@@ -284,29 +313,63 @@ watch(() => route.fullPath, () => {
 
 .header-phone-num {
   display: block;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   line-height: 1.15;
 }
 
 .header-phone-sub {
   display: block;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink-muted);
   line-height: 1.15;
   margin-top: 2px;
+}
+
+.header-qq-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #C8D9E6;
+  background-color: #F4F9FD;
+  color: #124E78;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease-industrial), border-color 160ms var(--ease-industrial);
+}
+
+.header-qq-btn:hover {
+  background-color: #E5F2FB;
+  border-color: #7BB0D6;
+}
+
+.header-qq-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.header-cta {
+  padding: 8px 13px;
+  font-size: 13px;
 }
 
 .mobile-header-right {
   display: none;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .mobile-icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-hairline);
   background-color: #FFFFFF;
@@ -346,15 +409,50 @@ watch(() => route.fullPath, () => {
   color: var(--accent-signal);
 }
 
+.mobile-drawer-qq {
+  margin-top: 12px;
+}
+
+.mobile-qq-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #C8D9E6;
+  background-color: #F4F9FD;
+  color: #124E78;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .mobile-drawer-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 10px;
+}
+
+@media (max-width: 1240px) {
+  .brand-text-zh {
+    font-size: 15px;
+  }
+
+  .nav-link {
+    padding: 7px 8px;
+    font-size: 13.5px;
+  }
+
+  .header-phone-sub {
+    display: none;
+  }
 }
 
 @media (max-width: 1120px) {
-  .header-phone-sub {
+  .header-qq-label {
     display: none;
   }
 }
@@ -369,8 +467,12 @@ watch(() => route.fullPath, () => {
     display: flex;
   }
 
+  .brand-pillar {
+    height: 28px;
+  }
+
   .brand-text-zh {
-    font-size: 15px;
+    font-size: 14.5px;
   }
 
   .brand-text-en {

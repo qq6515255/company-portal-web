@@ -107,6 +107,9 @@ export default defineNuxtConfig({
     public: {
       inquiryApiUrl: process.env.NUXT_PUBLIC_INQUIRY_API_URL || '/api/public/website-inquiry',
       wecomQrUrl: process.env.NUXT_PUBLIC_WECOM_QR_URL || '',
+      amapApiKey: process.env.NUXT_PUBLIC_AMAP_API_KEY || process.env.AMAP_API_KEY || '',
+      amapSecurityJsCode:
+        process.env.NUXT_PUBLIC_AMAP_SECURITY_JS_CODE || process.env.AMAP_SECURITY_JS_CODE || '',
       siteOrigin: SITE_ORIGIN
     }
   },
@@ -117,7 +120,7 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: 'zh-CN'
       },
-      title: '顺泰包装 | 珠海 30 年工业包装源头工厂 · 珍珠棉/胶带/打包带/防护膜/定制制袋',
+      title: '珠海市顺泰包装材料有限公司 | 珠海 30 年工业包装源头工厂 · 珍珠棉/胶带/打包带/防护膜/定制制袋',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },

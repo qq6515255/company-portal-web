@@ -7,6 +7,8 @@ export interface MockRuntimeConfig {
   public: {
     inquiryApiUrl: string
     wecomQrUrl: string
+    amapApiKey: string
+    amapSecurityJsCode: string
     siteOrigin: string
   }
 }
@@ -18,6 +20,8 @@ const runtimeConfigState: MockRuntimeConfig = reactive({
   public: {
     inquiryApiUrl: '/api/public/website-inquiry',
     wecomQrUrl: '',
+    amapApiKey: '',
+    amapSecurityJsCode: '',
     siteOrigin: 'https://suntaizh.cn'
   }
 })
@@ -67,6 +71,8 @@ export function __resetMockRuntimeConfig() {
   runtimeConfigState.app.cdnURL = ''
   runtimeConfigState.public.inquiryApiUrl = '/api/public/website-inquiry'
   runtimeConfigState.public.wecomQrUrl = ''
+  runtimeConfigState.public.amapApiKey = ''
+  runtimeConfigState.public.amapSecurityJsCode = ''
   runtimeConfigState.public.siteOrigin = 'https://suntaizh.cn'
 }
 
