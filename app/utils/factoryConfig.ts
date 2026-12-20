@@ -54,7 +54,17 @@ export const verifiedMetrics: VerifiedMetric[] = []
  */
 export const certificates: FactoryCertificate[] = []
 
-export const HERO_WAREHOUSE_IMAGE = '/images/v2/factory/hero-warehouse.webp'
+export const HERO_FACTORY_IMAGE = '/images/v2/factory/shuntai-plant-facade.webp'
+
+export const HERO_FACTORY_IMAGE_META = {
+  src: HERO_FACTORY_IMAGE,
+  width: 1248,
+  height: 832,
+  alt: '珠海市顺泰包装材料有限公司珠海金湾三期厂区实景正立面'
+} as const
+
+/** Backward-compatible alias pointing to the real factory facade asset */
+export const HERO_WAREHOUSE_IMAGE = HERO_FACTORY_IMAGE
 
 export const factoryScenes: FactoryScene[] = [
   {

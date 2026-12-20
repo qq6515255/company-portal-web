@@ -29,24 +29,27 @@
             </div>
           </div>
 
-          <div class="hero-visual-frame st-img-frame">
-            <img
-              :src="heroImage"
-              alt="顺泰包装珠海金湾厂区成品卷材与工业仓储实景"
-              width="1600"
-              height="1000"
-              fetchpriority="high"
-              loading="eager"
-              class="w-full h-full object-cover block"
-            >
-            <div class="hero-caption-plate">
-              <div>
-                <div class="font-600">珠海金湾三期厂区 · 源头现货与定制中心</div>
+          <figure class="hero-visual-frame">
+            <div class="hero-visual-media st-img-frame">
+              <img
+                :src="heroImage"
+                :alt="HERO_FACTORY_IMAGE_META.alt"
+                :width="HERO_FACTORY_IMAGE_META.width"
+                :height="HERO_FACTORY_IMAGE_META.height"
+                fetchpriority="high"
+                loading="eager"
+                decoding="async"
+                class="hero-visual-img"
+              >
+            </div>
+            <figcaption class="hero-caption-bar">
+              <div class="hero-caption-copy">
+                <div class="hero-caption-title font-600">珠海金湾三期厂区 · 实景厂房与源头定制中心</div>
                 <div class="mono-num hero-caption-sub">ZH · JINWAN PLANT III · {{ BRAND_EN }}</div>
               </div>
               <span class="hero-est-tag mono-num">EST. {{ FOUNDED_YEAR }}</span>
-            </div>
-          </div>
+            </figcaption>
+          </figure>
         </div>
       </div>
 
@@ -466,7 +469,8 @@ import {
   SITE_ORIGIN
 } from '~/utils/contactInfo'
 import {
-  HERO_WAREHOUSE_IMAGE,
+  HERO_FACTORY_IMAGE,
+  HERO_FACTORY_IMAGE_META,
   customDeliverySteps,
   factoryScenes,
   serviceIndustries
@@ -485,11 +489,11 @@ useSeoPage({
   title: '珠海市顺泰包装材料有限公司 | 珠海 30 年工业包装源头工厂 · 珍珠棉/胶带/打包带/防护膜/定制制袋',
   description: '珠海市顺泰包装材料有限公司成立于1996年，位于广东省珠海市金湾区创业北路20号厂房(三期)，专注珍珠棉、泡沫棉、EVA泡棉、透明胶、双面胶、海绵胶、打包带、保护膜、制袋等包装材料生产直供，服务珠海、中山、江门等珠三角地区。',
   path: '/',
-  ogImage: HERO_WAREHOUSE_IMAGE
+  ogImage: HERO_FACTORY_IMAGE
 })
 
 const heroImage = computed(() =>
-  resolvePublicAssetUrl(HERO_WAREHOUSE_IMAGE, config.app.cdnURL)
+  resolvePublicAssetUrl(HERO_FACTORY_IMAGE, config.app.cdnURL)
 )
 
 const heroCategoryImage = computed(() =>
@@ -566,6 +570,14 @@ const localBusinessSchema = {
 }
 
 useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'image',
+      href: heroImage,
+      type: 'image/webp'
+    }
+  ],
   script: [
     {
       type: 'application/ld+json',
@@ -584,13 +596,13 @@ useHead({
 .hero-section {
   color: #FFFFFF;
   border-bottom: 1px solid #1E373B;
-  padding-top: 52px;
+  padding-top: 40px;
   overflow: hidden;
 }
 
 @media (max-width: 767px) {
   .hero-section {
-    padding-top: 28px;
+    padding-top: 20px;
   }
 }
 
@@ -599,14 +611,14 @@ useHead({
   grid-template-columns: 1.06fr 0.94fr;
   gap: 44px;
   align-items: center;
-  padding-bottom: 48px;
+  padding-bottom: 42px;
 }
 
 @media (max-width: 1023px) {
   .hero-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
-    padding-bottom: 30px;
+    gap: 18px;
+    padding-bottom: 26px;
   }
 }
 
@@ -622,7 +634,13 @@ useHead({
   border: 1px solid rgba(188, 227, 227, 0.25);
   padding: 4px 10px;
   border-radius: var(--radius-xs);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 767px) {
+  .hero-eyebrow {
+    margin-bottom: 12px;
+  }
 }
 
 .hero-eyebrow-dot {
@@ -647,8 +665,9 @@ useHead({
 
 @media (max-width: 767px) {
   .hero-title {
-    font-size: 30px;
-    line-height: 1.24;
+    font-size: 28px;
+    line-height: 1.22;
+    margin-bottom: 12px;
   }
 }
 
@@ -662,8 +681,9 @@ useHead({
 
 @media (max-width: 767px) {
   .hero-sub {
-    font-size: 14px;
-    margin-bottom: 22px;
+    font-size: 13.5px;
+    line-height: 1.62;
+    margin-bottom: 16px;
   }
 }
 
@@ -676,47 +696,78 @@ useHead({
 
 @media (max-width: 639px) {
   .hero-ctas {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hero-ctas > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .hero-ctas .st-btn-lg {
+    padding: 11px 14px;
+    font-size: 14px;
   }
 }
 
 .hero-visual-frame {
-  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: var(--radius-md);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background-color: var(--bg-dark-anchor);
-  aspect-ratio: 16 / 10;
+  background-color: #0B161A;
   box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.55);
 }
 
-.hero-caption-plate {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
-  background-color: rgba(11, 22, 26, 0.88);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
+.hero-visual-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background-color: var(--bg-dark-anchor);
+}
+
+.hero-visual-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+}
+
+.hero-caption-bar {
+  background-color: #0B161A;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 9px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   color: #FFFFFF;
-  font-size: 12px;
+  font-size: 12.5px;
+  line-height: 1.38;
+}
+
+.hero-caption-copy {
+  min-width: 0;
+}
+
+.hero-caption-title {
+  color: #F3F7F8;
 }
 
 .hero-caption-sub {
   font-size: 11px;
   color: #94A3B8;
+  margin-top: 2px;
 }
 
 .hero-est-tag {
   background-color: rgba(217, 83, 30, 0.92);
   color: #FFFFFF;
-  padding: 3px 7px;
+  padding: 3px 8px;
   border-radius: var(--radius-xs);
   font-size: 11px;
   font-weight: 600;
@@ -724,13 +775,13 @@ useHead({
 }
 
 @media (max-width: 639px) {
-  .hero-caption-plate {
-    padding: 8px 10px;
-    font-size: 11px;
+  .hero-caption-bar {
+    padding: 9px 12px;
+    font-size: 11.5px;
   }
 
   .hero-caption-sub {
-    display: none;
+    font-size: 10px;
   }
 }
 

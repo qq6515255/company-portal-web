@@ -129,7 +129,7 @@ onUnmounted(() => {
 .float-dock {
   position: fixed;
   right: 20px;
-  bottom: 86px;
+  bottom: 24px;
   z-index: 400;
   display: flex;
   flex-direction: column;

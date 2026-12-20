@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   __resetMockRuntimeConfig,
@@ -44,6 +44,8 @@ import {
   certificates,
   companyMilestones,
   factoryScenes,
+  HERO_FACTORY_IMAGE,
+  HERO_FACTORY_IMAGE_META,
   HERO_WAREHOUSE_IMAGE,
   verifiedMetrics
 } from '~/utils/factoryConfig'
@@ -191,8 +193,17 @@ describe('Single Source of Truth & Asset Integrity (F1)', () => {
     expect(verifiedMetrics).toEqual([])
     expect(certificates).toEqual([])
 
-    // All 5 factory WebPs exist
-    expect(existsSync(resolve(PUBLIC_ROOT, HERO_WAREHOUSE_IMAGE.replace(/^\//, '')))).toBe(true)
+    // All 5 factory WebPs exist (including new real factory facade hero banner)
+    expect(HERO_FACTORY_IMAGE).toBe('/images/v2/factory/shuntai-plant-facade.webp')
+    expect(HERO_WAREHOUSE_IMAGE).toBe(HERO_FACTORY_IMAGE)
+    expect(HERO_FACTORY_IMAGE_META).toEqual({
+      src: '/images/v2/factory/shuntai-plant-facade.webp',
+      width: 1248,
+      height: 832,
+      alt: '珠海市顺泰包装材料有限公司珠海金湾三期厂区实景正立面'
+    })
+    expect(existsSync(resolve(PUBLIC_ROOT, HERO_FACTORY_IMAGE.replace(/^\//, '')))).toBe(true)
+    expect(existsSync(resolve(PUBLIC_ROOT, 'images/v2/factory/hero-warehouse.webp'))).toBe(false)
     expect(factoryScenes).toHaveLength(4)
     for (const scene of factoryScenes) {
       expect(existsSync(resolve(PUBLIC_ROOT, scene.image.replace(/^\//, '')))).toBe(true)
@@ -205,5 +216,37 @@ describe('Single Source of Truth & Asset Integrity (F1)', () => {
     expect(resolvePublicAssetUrl('https://example.com/a.webp', 'https://cdn.suntaizh.cn/v2')).toBe(
       'https://example.com/a.webp'
     )
+  })
+
+  it('renders home hero with real factory facade WebP, non-occluding caption bar, and zero placeholder copy', () => {
+    const appDir = resolve(process.cwd(), 'app')
+    const indexVue = readFileSync(resolve(appDir, 'pages/index.vue'), 'utf-8')
+
+    expect(indexVue).toContain('HERO_FACTORY_IMAGE')
+    expect(indexVue).toContain('HERO_FACTORY_IMAGE_META')
+    expect(indexVue).toContain('class="hero-caption-bar"')
+    expect(indexVue).not.toContain('hero-caption-plate')
+    expect(indexVue).not.toContain('hero-warehouse.webp')
+    expect(indexVue).toContain('aspect-ratio: 3 / 2;')
+
+    const walkFiles = (dir: string): string[] => {
+      const files: string[] = []
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name)
+        if (entry.isDirectory()) {
+          files.push(...walkFiles(full))
+        } else if (entry.isFile()) {
+          files.push(full)
+        }
+      }
+      return files
+    }
+
+    for (const file of walkFiles(appDir)) {
+      const content = readFileSync(file, 'utf-8')
+      expect(content, `Placeholder 换实拍 found in ${file}`).not.toMatch(/换实拍/)
+      expect(content, `Placeholder 1:1 换 found in ${file}`).not.toMatch(/1:1\s*换/)
+      expect(content, `Placeholder 支持随时 1:1 found in ${file}`).not.toContain('支持随时 1:1')
+    }
   })
 })

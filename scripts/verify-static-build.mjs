@@ -45,7 +45,7 @@ const VALID_ROUTES = [
 const EXPECTED_WEBP_ASSETS = [
   ...PRODUCT_SLUGS.map(s => ({ path: `images/v2/products/${s}.webp`, maxKb: 250 })),
   ...PUBLISHED_NEWS_SLUGS.map(s => ({ path: `images/v2/news/${s}.webp`, maxKb: 150 })),
-  { path: 'images/v2/factory/hero-warehouse.webp', maxKb: 280 },
+  { path: 'images/v2/factory/shuntai-plant-facade.webp', maxKb: 280 },
   { path: 'images/v2/factory/factory-workshop.webp', maxKb: 250 },
   { path: 'images/v2/factory/factory-equipment.webp', maxKb: 250 },
   { path: 'images/v2/factory/factory-storage.webp', maxKb: 250 },
@@ -74,7 +74,9 @@ const FORBIDDEN_PATTERNS = [
   { label: 'aggregateRating', regex: /aggregateRating/ },
   { label: '更换产房', regex: /更换产房/ },
   { label: 'navigator.geolocation', regex: /navigator\.geolocation/ },
-  { label: 'standalone SUNTAI', regex: /\bSUNTAI\b/i }
+  { label: 'standalone SUNTAI', regex: /\bSUNTAI\b/i },
+  { label: 'placeholder 换实拍', regex: /换实拍/ },
+  { label: 'placeholder 1:1 换', regex: /1:1\s*换/ }
 ]
 
 const TEXT_EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.xml', '.txt', '.json', '.svg'])
@@ -238,6 +240,12 @@ if (existsSync(homeHtmlPath)) {
   }
   if (!homeHtml.includes(`${SITE_ORIGIN}/images/v2/brand/shuntai-logo-ondark.png`)) {
     fail('Home page JSON-LD missing official Organization.logo URL')
+  }
+  if (!homeHtml.includes('/images/v2/factory/shuntai-plant-facade.webp')) {
+    fail('Home page missing live factory facade hero image /images/v2/factory/shuntai-plant-facade.webp')
+  }
+  if (homeHtml.includes('hero-warehouse.webp')) {
+    fail('Home page still references retired hero-warehouse.webp')
   }
 }
 
