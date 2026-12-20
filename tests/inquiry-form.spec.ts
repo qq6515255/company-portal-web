@@ -82,6 +82,10 @@ describe('InquiryForm 6-State Machine & Validation (AC-05 / AC-06 / AC-07)', () 
     })
 
     const wrapper = mountInquiryForm()
+    expect(wrapper.find('.form-tag').text()).toBe('邮件+企微双通道 · 零丢单')
+    expect(wrapper.find('.form-subtitle').text()).toContain(
+      '实时直达顺泰业务团队（邮件与企微双通道提醒 · 工作日 30 分钟内响应）'
+    )
     expect(wrapper.find('[data-testid="inquiry-prefill-badge"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="inquiry-prefill-badge"]').text()).toContain('已从产品页带入')
     expect((wrapper.find('select[name="productInterest"]').element as HTMLSelectElement).value).toBe(
@@ -116,7 +120,7 @@ describe('InquiryForm 6-State Machine & Validation (AC-05 / AC-06 / AC-07)', () 
     // Loading state prevents duplicate submit
     const btn = wrapper.find('[data-testid="inquiry-submit-btn"]')
     expect((btn.element as HTMLButtonElement).disabled).toBe(true)
-    expect(btn.text()).toContain('正在直推顺泰企业微信')
+    expect(btn.text()).toContain('正在发送至顺泰业务团队')
 
     await wrapper.find('form').trigger('submit')
     expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -147,8 +151,35 @@ describe('InquiryForm 6-State Machine & Validation (AC-05 / AC-06 / AC-07)', () 
     await flushPromises()
 
     expect(wrapper.find('[data-testid="inquiry-success"]').exists()).toBe(true)
+    expect(wrapper.find('.success-title').text()).toBe('询盘已实时直达顺泰业务团队')
     expect(wrapper.text()).toContain('30 分钟内')
     expect(wrapper.text()).toContain('INQ-20261219-8F3A')
+  })
+
+  it('uses default dual-channel response promise when 200 payload omits message', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          inquiryId: 'INQ-20261220-0A1B'
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    ) as unknown as typeof fetch
+
+    const wrapper = mountInquiryForm()
+    await wrapper.find('input[name="contactName"]').setValue('赵工')
+    await wrapper.find('input[name="phone"]').setValue('13900139000')
+    await wrapper.find('textarea[name="requirement"]').setValue('需要防静电珍珠棉卷材 20 卷，请提供报价。')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="inquiry-success"]').exists()).toBe(true)
+    expect(wrapper.find('.success-title').text()).toBe('询盘已实时直达顺泰业务团队')
+    expect(wrapper.find('.success-desc').text()).toContain(
+      '工作日 30 分钟内，业务人员将通过电话、邮件或企微联系您'
+    )
   })
 
   it('displays server 400 fieldErrors and keeps user inputs intact', async () => {
@@ -176,11 +207,31 @@ describe('InquiryForm 6-State Machine & Validation (AC-05 / AC-06 / AC-07)', () 
   })
 
   it.each([
-    ['429 rate limited', () => Promise.resolve(new Response(JSON.stringify({ retryAfterSec: 60 }), { status: 429 }))],
-    ['503 channel unavailable', () => Promise.resolve(new Response(JSON.stringify({ code: 'NOTIFY_CHANNEL_UNAVAILABLE' }), { status: 503 }))],
-    ['timeout AbortError', () => Promise.reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }))],
-    ['network offline', () => Promise.reject(new TypeError('Failed to fetch'))]
-  ])('preserves all inputs and enables one-click copy on %s', async (_label, fetchImpl) => {
+    [
+      '429 rate limited',
+      () => Promise.resolve(new Response(JSON.stringify({ retryAfterSec: 60 }), { status: 429 })),
+      '提交过于频繁，请稍后再试或直接联系业务',
+      '建议约 60 秒后再试'
+    ],
+    [
+      '503 channel unavailable',
+      () => Promise.resolve(new Response(JSON.stringify({ code: 'NOTIFY_CHANNEL_UNAVAILABLE' }), { status: 503 })),
+      '当前在线通知服务暂不可用，消息暂未送达',
+      '当前在线通知暂未送达，已为您完整保留全部输入内容，请一键复制需求后直接致电或添加 QQ / 企微联系'
+    ],
+    [
+      'timeout AbortError',
+      () => Promise.reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })),
+      '请求超时（>8秒），在线通知暂未送达',
+      '当前在线通知暂未送达，已为您完整保留全部输入内容，请一键复制需求后直接致电或添加 QQ / 企微联系'
+    ],
+    [
+      'network offline',
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      '网络波动或连接中断，在线通知暂未送达',
+      '当前在线通知暂未送达，已为您完整保留全部输入内容，请一键复制需求后直接致电或添加 QQ / 企微联系'
+    ]
+  ])('preserves all inputs and enables one-click copy on %s', async (_label, fetchImpl, expectedTitle, expectedDetail) => {
     globalThis.fetch = vi.fn(fetchImpl) as unknown as typeof fetch
 
     const writeText = vi.fn().mockResolvedValue(undefined)
@@ -199,7 +250,11 @@ describe('InquiryForm 6-State Machine & Validation (AC-05 / AC-06 / AC-07)', () 
     await flushPromises()
 
     // Fallback banner visible & inputs preserved
-    expect(wrapper.find('[data-testid="inquiry-fallback"]').exists()).toBe(true)
+    const fallback = wrapper.find('[data-testid="inquiry-fallback"]')
+    expect(fallback.exists()).toBe(true)
+    expect(fallback.text()).toContain(expectedTitle)
+    expect(fallback.text()).toContain(expectedDetail)
+    expect(fallback.text()).not.toContain('送达企微')
     expect((wrapper.find('input[name="contactName"]').element as HTMLInputElement).value).toBe('王采购')
     expect((wrapper.find('input[name="phone"]').element as HTMLInputElement).value).toBe('0756-8881234')
     expect((wrapper.find('input[name="companyName"]').element as HTMLInputElement).value).toBe('江门五金机电有限公司')

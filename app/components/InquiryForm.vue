@@ -3,9 +3,9 @@
     <!-- State 4: Success Panel -->
     <div v-if="status === 'success'" class="success-panel" data-testid="inquiry-success">
       <div class="success-icon" aria-hidden="true">✓</div>
-      <h3 class="success-title">询盘已直达顺泰业务企微</h3>
+      <h3 class="success-title">询盘已实时直达顺泰业务团队</h3>
       <p class="success-desc">
-        {{ successMessage || `${RESPONSE_PROMISE}，业务人员将为您核算源头厂价并确认打样细节。` }}
+        {{ successMessage || '工作日 30 分钟内，业务人员将通过电话、邮件或企微联系您，为您核算源头厂价并确认打样细节。' }}
       </p>
       <p v-if="inquiryId" class="success-id mono-num">询盘编号：{{ inquiryId }}</p>
 
@@ -33,10 +33,10 @@
     <template v-else>
       <div class="form-header">
         <h3 class="form-title">快速预约打样 / 获取厂价</h3>
-        <span class="form-tag mono-num">直推企微 · 零丢单</span>
+        <span class="form-tag mono-num">邮件+企微双通道 · 零丢单</span>
       </div>
       <p class="form-subtitle">
-        无需注册账号，填写基础规格即可直达顺泰业务企微，{{ RESPONSE_PROMISE }}。
+        无需注册账号，填写基础规格即可实时直达顺泰业务团队（邮件与企微双通道提醒 · 工作日 30 分钟内响应）。
       </p>
 
       <!-- Prefill badge when arriving from a product page -->
@@ -77,7 +77,7 @@
             data-testid="inquiry-copy-btn"
             @click="handleCopyInquiry"
           >
-            {{ copiedInquiry ? '已复制，去微信粘贴 ✓' : '一键复制已填需求' }}
+            {{ copiedInquiry ? '已复制，去 QQ / 企微粘贴 ✓' : '一键复制已填需求' }}
           </button>
           <a
             :href="`tel:${COMPANY_PHONE_TEL}`"
@@ -241,7 +241,7 @@
             data-testid="inquiry-submit-btn"
           >
             <span v-if="isLoading" class="btn-spinner" aria-hidden="true" />
-            <span>{{ isLoading ? '正在直推顺泰企业微信...' : '提交询盘 · 获取源头厂价' }}</span>
+            <span>{{ isLoading ? '正在发送至顺泰业务团队...' : '提交询盘 · 获取源头厂价' }}</span>
           </button>
           <span class="form-privacy">提交后仅用于业务报价与打样联系，绝不外泄</span>
         </div>
@@ -256,7 +256,7 @@ import { useRoute, useRuntimeConfig } from '#imports'
 import { formatProductOptionLabel, productDefinitions } from '~/composables/useProducts'
 import { useToast } from '~/composables/useToast'
 import { useWecomModal } from '~/composables/useWecomModal'
-import { COMPANY_PHONE, COMPANY_PHONE_TEL, RESPONSE_PROMISE } from '~/utils/contactInfo'
+import { COMPANY_PHONE, COMPANY_PHONE_TEL } from '~/utils/contactInfo'
 import {
   formatInquiryCopyText,
   normalizePhoneInput,
@@ -322,9 +322,9 @@ const status = ref<'default' | 'loading' | 'success' | 'fallback'>('default')
 const fieldErrors = ref<InquiryFieldErrors>({})
 const inquiryId = ref('')
 const successMessage = ref('')
-const fallbackTitle = ref('当前在线通知暂不可用，消息未能即时送达企微')
+const fallbackTitle = ref('当前在线通知暂未送达')
 const fallbackMessage = ref(
-  `我们已完整保留您下方填写的全部内容，绝不丢失。请一键复制已填需求发至企微，或直接致电 ${COMPANY_PHONE}。`
+  `当前在线通知暂未送达，已为您完整保留全部输入内容，请一键复制需求后直接致电或添加 QQ / 企微联系（座机 ${COMPANY_PHONE}）。`
 )
 const copiedInquiry = ref(false)
 
@@ -418,7 +418,7 @@ const enterFallback = (title: string, detail: string) => {
 
 const handleCopyInquiry = async () => {
   const text = formatInquiryCopyText(form)
-  const ok = await copyToClipboard(text, '已复制完整询盘内容，可直接粘贴发送至企业微信 ✓')
+  const ok = await copyToClipboard(text, '已复制完整询盘内容，可直接粘贴发送至 QQ 或企业微信 ✓')
   if (ok) {
     copiedInquiry.value = true
   }
@@ -499,28 +499,28 @@ const handleSubmit = async () => {
       const retrySec = typeof payload.retryAfterSec === 'number' ? payload.retryAfterSec : 60
       enterFallback(
         '提交过于频繁，请稍后再试或直接联系业务',
-        `已完整保留您填写的内容（建议约 ${retrySec} 秒后再试）。急需报价请一键复制已填需求发至企微，或直拨 ${COMPANY_PHONE}。`
+        `已完整保留您填写的内容（建议约 ${retrySec} 秒后再试）。急需报价请一键复制已填需求后直接致电或添加 QQ / 企微联系（座机 ${COMPANY_PHONE}）。`
       )
       return
     }
 
     if (response.status === 403) {
       enterFallback(
-        '当前访问来源受限，在线提交暂未送达',
-        `已完整保留您填写的全部内容，绝不丢失。请一键复制已填需求发送至企业微信，或直接致电 ${COMPANY_PHONE}。`
+        '当前访问来源受限，在线通知暂未送达',
+        `当前在线通知暂未送达，已为您完整保留全部输入内容，请一键复制需求后直接致电或添加 QQ / 企微联系（座机 ${COMPANY_PHONE}）。`
       )
       return
     }
 
     enterFallback(
-      '当前在线通知服务暂不可用，未能即时送达企微',
-      `已完整保留您填写的全部内容，绝不丢失。请点击下方「一键复制已填需求」后发送至企微，或直拨工厂座机 ${COMPANY_PHONE}。`
+      '当前在线通知服务暂不可用，消息暂未送达',
+      `当前在线通知暂未送达，已为您完整保留全部输入内容，请一键复制需求后直接致电或添加 QQ / 企微联系（座机 ${COMPANY_PHONE}）。`
     )
   } catch (error: unknown) {
     const isAbort = error instanceof Error && error.name === 'AbortError'
     enterFallback(
-      isAbort ? '请求超时（>8秒），未能即时送达企微' : '网络波动或连接中断，未能即时送达企微',
-      `我们已完整保留您下方填写的全部内容，绝不丢失。请一键复制已填需求发至企微，或直拨工厂座机 ${COMPANY_PHONE}。`
+      isAbort ? '请求超时（>8秒），在线通知暂未送达' : '网络波动或连接中断，在线通知暂未送达',
+      `当前在线通知暂未送达，已为您完整保留全部输入内容，请一键复制需求后直接致电或添加 QQ / 企微联系（座机 ${COMPANY_PHONE}）。`
     )
   } finally {
     clearTimeout(timeoutId)

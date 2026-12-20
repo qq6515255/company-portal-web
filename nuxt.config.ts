@@ -140,7 +140,10 @@ export default defineNuxtConfig({
         { name: 'twitter:card', content: 'summary_large_image' }
       ],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: publicAsset('/favicon.ico') },
+        { rel: 'icon', type: 'image/x-icon', href: publicAsset('/favicon.ico?v=20261220') },
+        { rel: 'shortcut icon', type: 'image/x-icon', href: publicAsset('/favicon.ico?v=20261220') },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: publicAsset('/favicon-32x32.png?v=20261220') },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: publicAsset('/apple-touch-icon.png?v=20261220') },
         { rel: 'sitemap', type: 'application/xml', title: 'Sitemap', href: '/sitemap.xml' }
       ]
     }

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, relative, resolve } from 'node:path'
 
@@ -50,6 +51,16 @@ const EXPECTED_WEBP_ASSETS = [
   { path: 'images/v2/factory/factory-storage.webp', maxKb: 250 },
   { path: 'images/v2/factory/factory-shipping.webp', maxKb: 250 }
 ]
+
+const EXPECTED_BRAND_AND_ICON_ASSETS = [
+  'images/v2/brand/shuntai-logo-transparent.png',
+  'images/v2/brand/shuntai-logo-ondark.png',
+  'favicon.ico',
+  'favicon-32x32.png',
+  'apple-touch-icon.png'
+]
+
+const FORBIDDEN_DEFAULT_NUXT_FAVICON_MD5 = '5c1028350a39fb9e5a9bfbe280326e28'
 
 const FORBIDDEN_PATTERNS = [
   { label: 'pixabay.com', regex: /pixabay\.com/i },
@@ -131,6 +142,22 @@ for (const asset of EXPECTED_WEBP_ASSETS) {
   }
 }
 
+// 2.5 Verify official Shuntai brand logos & multi-size favicons (and non-default favicon MD5)
+for (const assetPath of EXPECTED_BRAND_AND_ICON_ASSETS) {
+  const fullPath = join(PUBLIC_DIR, assetPath)
+  if (!existsSync(fullPath)) {
+    fail(`Missing brand/icon asset: ${assetPath}`)
+  }
+}
+
+const builtFaviconPath = join(PUBLIC_DIR, 'favicon.ico')
+if (existsSync(builtFaviconPath)) {
+  const faviconMd5 = createHash('md5').update(readFileSync(builtFaviconPath)).digest('hex')
+  if (faviconMd5 === FORBIDDEN_DEFAULT_NUXT_FAVICON_MD5) {
+    fail(`favicon.ico still matches legacy Nuxt default MD5 (${FORBIDDEN_DEFAULT_NUXT_FAVICON_MD5})`)
+  }
+}
+
 // 3. Verify all 25 valid HTML pages + 404.html, and absence of company-expansion
 for (const route of VALID_ROUTES) {
   const htmlPath = routeToHtmlPath(route)
@@ -206,6 +233,12 @@ if (existsSync(homeHtmlPath)) {
   if (!homeHtml.includes('粤ICP备2026038180号-1')) {
     fail('Home page missing ICP record 粤ICP备2026038180号-1')
   }
+  if (!homeHtml.includes('/favicon.ico?v=20261220')) {
+    fail('Home page missing versioned favicon.ico?v=20261220 link')
+  }
+  if (!homeHtml.includes(`${SITE_ORIGIN}/images/v2/brand/shuntai-logo-ondark.png`)) {
+    fail('Home page JSON-LD missing official Organization.logo URL')
+  }
 }
 
 if (failures.length > 0) {
@@ -218,6 +251,6 @@ if (failures.length > 0) {
 
 console.log(
   `[verify:build] PASSED: scanned ${scannedTextFiles} text files (0 forbidden tokens), ` +
-  `verified ${EXPECTED_WEBP_ASSETS.length} WebP assets, ${VALID_ROUTES.length} canonical HTML routes, ` +
-  `404.html, sitemap.xml (25 URLs), ICP & Baidu verification.`
+  `verified ${EXPECTED_WEBP_ASSETS.length} WebP assets, ${EXPECTED_BRAND_AND_ICON_ASSETS.length} brand/icon assets, ` +
+  `${VALID_ROUTES.length} canonical HTML routes, 404.html, sitemap.xml (25 URLs), ICP & Baidu verification.`
 )

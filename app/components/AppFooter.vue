@@ -5,7 +5,15 @@
         <!-- Col 1: Brand Positioning -->
         <div>
           <div class="footer-brand">
-            <span class="footer-brand-pillar" aria-hidden="true" />
+            <img
+              :src="brandLogoOndarkSrc"
+              :alt="`${COMPANY_FULL_NAME}商标`"
+              width="44"
+              height="44"
+              loading="lazy"
+              decoding="async"
+              class="footer-brand-logo"
+            >
             <div>
               <div class="footer-brand-zh">{{ COMPANY_FULL_NAME }}</div>
               <div class="footer-brand-en mono-num">{{ BRAND_EN }} · EST. {{ FOUNDED_YEAR }}</div>
@@ -104,6 +112,7 @@ import { useToast } from '~/composables/useToast'
 import { resolvePublicAssetUrl } from '~/utils/publicAsset'
 import {
   BRAND_EN,
+  BRAND_LOGO_ONDARK,
   BUSINESS_HOURS,
   COMPANY_ADDRESS,
   COMPANY_EMAIL,
@@ -125,6 +134,9 @@ const currentYear = new Date().getFullYear()
 const config = useRuntimeConfig()
 const { copyToClipboard } = useToast()
 
+const brandLogoOndarkSrc = computed(() =>
+  resolvePublicAssetUrl(BRAND_LOGO_ONDARK, config.app.cdnURL)
+)
 const qqIconSrc = computed(() => resolvePublicAssetUrl(QQ_ICON_PATH, config.app.cdnURL))
 
 const copyQq = () => {
@@ -173,15 +185,15 @@ const footerCategories = [
 .footer-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 14px;
 }
 
-.footer-brand-pillar {
-  width: 4px;
-  height: 36px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--accent-signal) 0%, var(--accent-signal) 30%, #399699 30%, #399699 100%);
+.footer-brand-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
 }
 

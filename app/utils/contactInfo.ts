@@ -4,6 +4,8 @@ export const COMPANY_FULL_NAME = '珠海市顺泰包装材料有限公司'
 export const COMPANY_SHORT_NAME = '顺泰包装'
 export const BRAND_EN = 'SHUNTAI PACKAGING'
 export const FOUNDED_YEAR = 1996
+export const BRAND_LOGO_TRANSPARENT = '/images/v2/brand/shuntai-logo-transparent.png'
+export const BRAND_LOGO_ONDARK = '/images/v2/brand/shuntai-logo-ondark.png'
 
 export const COMPANY_PHONE = '0756-8677810'
 export const COMPANY_PHONE_TEL = '07568677810'

@@ -2,7 +2,15 @@
   <header class="site-header">
     <div class="shuntai-container header-inner">
       <NuxtLink to="/" class="brand-lockup" @click="mobileOpen = false">
-        <span class="brand-pillar" aria-hidden="true" />
+        <img
+          :src="brandLogoSrc"
+          :alt="`${COMPANY_FULL_NAME}商标`"
+          width="40"
+          height="40"
+          loading="eager"
+          decoding="async"
+          class="brand-logo"
+        >
         <div class="brand-text-wrap">
           <div class="brand-text-zh">{{ COMPANY_FULL_NAME }}</div>
           <div class="brand-text-en mono-num">{{ BRAND_EN }} · 始于 {{ FOUNDED_YEAR }}</div>
@@ -141,6 +149,7 @@ import { useWecomModal } from '~/composables/useWecomModal'
 import { resolvePublicAssetUrl } from '~/utils/publicAsset'
 import {
   BRAND_EN,
+  BRAND_LOGO_TRANSPARENT,
   BUSINESS_HOURS,
   COMPANY_FULL_NAME,
   COMPANY_PHONE,
@@ -156,6 +165,9 @@ const mobileOpen = ref(false)
 const { openWecomModal } = useWecomModal()
 const { copyToClipboard } = useToast()
 
+const brandLogoSrc = computed(() =>
+  resolvePublicAssetUrl(BRAND_LOGO_TRANSPARENT, config.app.cdnURL)
+)
 const qqIconSrc = computed(() => resolvePublicAssetUrl(QQ_ICON_PATH, config.app.cdnURL))
 
 const copyQq = () => {
@@ -218,11 +230,11 @@ watch(() => route.fullPath, () => {
   min-width: 0;
 }
 
-.brand-pillar {
-  width: 4px;
-  height: 32px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--accent-signal) 0%, var(--accent-signal) 28%, var(--brand-primary) 28%, var(--brand-primary) 100%);
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
 }
 
@@ -437,6 +449,11 @@ watch(() => route.fullPath, () => {
 }
 
 @media (max-width: 1240px) {
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+  }
+
   .brand-text-zh {
     font-size: 15px;
   }
@@ -467,8 +484,13 @@ watch(() => route.fullPath, () => {
     display: flex;
   }
 
-  .brand-pillar {
-    height: 28px;
+  .brand-lockup {
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
   }
 
   .brand-text-zh {
@@ -477,6 +499,17 @@ watch(() => route.fullPath, () => {
 
   .brand-text-en {
     font-size: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-text-zh {
+    font-size: 13.5px;
   }
 }
 </style>

@@ -447,6 +447,7 @@ import { useToast } from '~/composables/useToast'
 import { resolvePublicAssetUrl } from '~/utils/publicAsset'
 import {
   BRAND_EN,
+  BRAND_LOGO_ONDARK,
   BUSINESS_HOURS,
   COMPANY_ADDRESS,
   COMPANY_COORDS,
@@ -520,12 +521,29 @@ const featuredGuides = computed(() =>
     .filter((item): item is NonNullable<typeof item> => Boolean(item))
 )
 
+const brandLogoUrl = `${SITE_ORIGIN}${BRAND_LOGO_ONDARK}`
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: COMPANY_FULL_NAME,
+  alternateName: BRAND_EN,
+  url: `${SITE_ORIGIN}/`,
+  logo: brandLogoUrl,
+  image: brandLogoUrl,
+  telephone: COMPANY_PHONE,
+  email: COMPANY_EMAIL,
+  foundingDate: String(FOUNDED_YEAR)
+}
+
 const localBusinessSchema = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
   name: COMPANY_FULL_NAME,
   alternateName: BRAND_EN,
   url: `${SITE_ORIGIN}/`,
+  logo: brandLogoUrl,
+  image: brandLogoUrl,
   telephone: COMPANY_PHONE,
   email: COMPANY_EMAIL,
   foundingDate: String(FOUNDED_YEAR),
@@ -549,6 +567,10 @@ const localBusinessSchema = {
 
 useHead({
   script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify(organizationSchema)
+    },
     {
       type: 'application/ld+json',
       innerHTML: JSON.stringify(localBusinessSchema)
